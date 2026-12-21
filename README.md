@@ -49,3 +49,68 @@ The [technical notes](docs/Technik.md) explain model limitations, [creature IDs]
 <!-- repository-only -->
 Clone this repository and open its root in Cursor. Start with [AGENTS.md](AGENTS.md) for the architecture and open work, and [CONTRIBUTING.md](CONTRIBUTING.md) for environment setup, tests and packaging. All developer tools run outside WoW.
 <!-- /repository-only -->
+
+<!-- repository-only -->
+## Automated GitHub and CurseForge releases
+
+The [Release workflow](.github/workflows/release.yml) targets `Pandakrieger12/Arachnophobia-Shield` and CurseForge project **1892659**. It runs only for a manual dispatch from `main` or a version tag pointing at a commit on `main`. Ordinary branch pushes and pull requests do not start a release. Restrict permission to push version tags and review workflow and deployment code before merging it.
+
+### One-time setup
+
+1. Enable GitHub Actions for the repository. Allow the workflow to use the pinned checkout, setup-python and setup-node actions. The release job requests `contents: write` to manage GitHub Releases and maintain its separate receipt branch. Branch and tag protections must permit these writes.
+2. In [CurseForge author settings](https://authors.curseforge.com/#/settings/api-tokens), generate an **Upload API** token for an account authorized to upload files for this project. A general catalog key is not sufficient.
+3. Under **Settings → Secrets and variables → Actions**, configure the two repository entries below. Use the Secrets tab for the token and the Variables tab for the numeric ID. Never put the token into YAML, a workflow input, a URL, a log, or a checked-in file.
+
+| Name | Location | Value |
+| --- | --- | --- |
+| `CURSEFORGE_API_TOKEN` | [Repository secret](https://github.com/Pandakrieger12/Arachnophobia-Shield/settings/secrets/actions) | Private CurseForge author upload token |
+| `CURSEFORGE_PROJECT_ID` | [Repository variable](https://github.com/Pandakrieger12/Arachnophobia-Shield/settings/variables/actions) | `1892659` |
+| `GITHUB_TOKEN` | Automatic | GitHub supplies the job token. No personal access token is required for releases. |
+
+4. Open [Actions → Release](https://github.com/Pandakrieger12/Arachnophobia-Shield/actions/workflows/release.yml), choose **Run workflow**, select `main`, enter the addon version **without** the leading v and run `check`. Inspect the summary. Catalog access verifies authentication and the game mapping. Upload permission is exercised only during a real upload.
+
+### Prepare a version
+
+Add exactly one English section to [CHANGELOG.md](CHANGELOG.md) using a level-two heading such as `## 1.1.0-beta.1 — 2026-12-22`. Its body up to the next level-two heading becomes the Markdown release notes on both services. Keep previous sections intact. The section must be nonempty and any installer filename in it must match the new version.
+
+| Addon version | Tag | GitHub | CurseForge |
+| --- | --- | --- | --- |
+| `1.1.0-alpha.1` | `v1.1.0-alpha.1` | Prerelease | alpha |
+| `1.1.0-beta.1` | `v1.1.0-beta.1` | Prerelease | beta |
+| `1.1.0` | `v1.1.0` | Latest stable | release |
+
+Choose **one** trigger. Use the manual form described above or push a reviewed version tag, for example `git tag v1.1.0-beta.1` followed by `git push origin refs/tags/v1.1.0-beta.1` from a GitHub clone. In a checkout with multiple remotes, select the GitHub remote explicitly. Tag pushes publish immediately after successful checks.
+
+| Manual mode | Effect |
+| --- | --- |
+| `test` (default) | Synchronize, run tests and build locally on the runner. No deployment requests. |
+| `check` | Also resolve the live Forever catalog. No releases or file uploads. |
+| `publish` | Publish verified ZIP and SHA-256 assets to GitHub, then upload the ZIP to CurseForge. |
+| `existing` | Backfill CurseForge from an already published GitHub release. Compare its asset digests, checksum, manifest and runtime files with the tested build. Keep the published ZIP unchanged. |
+
+For a new version, the workflow synchronizes the TOC, in-game panel, README and preview in the runner workspace. It regenerates the data and checks for drift, runs the Lua and deployment suites, tests the extracted package and verifies local documentation links. It never pushes generated changes back to main. To keep the source snapshot and preview current, run the following from the root before tagging, then review and commit the relevant files. Use the [development setup](CONTRIBUTING.md) and substitute the intended version.
+
+```sh
+python tools/versions.py 1.1.0-beta.1
+node tools/preview.mjs
+python -m unittest discover -s tests -p 'test_*.py'
+python tests/run.py
+python tools/package.py
+python tests/release.py
+```
+
+### Compatibility and verification
+
+The client targets Forever **1.60.1** with interface **16001**. The uploader requests the WoW catalog at `https://wow.curseforge.com/api/game/version-types` and `/api/game/versions`. It selects the unique WoW Forever type and exact patch, with no fallback to another game flavor or a nearby release. Check [the game test report](docs/Testbericht.md) before extending support. Catalog and Lua checks cannot establish behavior in a running client.
+
+The [official upload API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api) receives a multipart request at `https://wow.curseforge.com/api/projects/1892659/upload-file` with `metadata`, `file` and the `X-Api-Token` header. The job summary lists the resolved IDs, release link and returned file ID. Acceptance requires a positive integer ID. A separate anonymous download check compares the CDN bytes with the uploaded ZIP. If that check fails, public availability and moderation remain unconfirmed. See the [author dashboard](https://authors.curseforge.com/#/projects/1892659/files) for review status. Approval time is controlled by CurseForge.
+
+### Safe retries
+
+A concurrency group serializes a version's tag and manual runs. The job also atomically creates `uploads/<version>.json` on the separate `curseforge-records` branch before sending the file. Preserve that branch. Records contain the project, version, release type, SHA-256, game version ID, workflow run and upload state. They contain no credentials.
+
+- An **accepted** record reuses the saved file ID and checks availability again. A different checksum or project stops the run. Published GitHub assets are never overwritten.
+- A **reserved** record means the request may have reached CurseForge. There is no automatic POST retry. Inspect the original job summary and author dashboard. If the file exists, verify its version and bytes, then update the record on that branch to `"state": "accepted"` with the numeric `file_id`, preserving all other fields. If the service definitively rejected the request and no file exists, remove that one reservation after correcting the cause. Run `existing` to finish an already published GitHub version.
+- Files uploaded outside this workflow have no automatic receipt. Check for previous manual uploads before backfilling. Never remove a reservation just because a file is still awaiting review.
+- Replace a revoked or expired token in GitHub Secrets. Do not copy secret values or raw network responses into bug reports.
+<!-- /repository-only -->

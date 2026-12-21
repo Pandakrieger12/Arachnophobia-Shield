@@ -1,0 +1,77 @@
+name: Release
+run-name: "${{ inputs.mode || 'publish' }} · ${{ inputs.version || github.ref_name }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Addon version without v (X.Y.Z, X.Y.Z-alpha.N or X.Y.Z-beta.N)
+        required: true
+        type: string
+      mode:
+        description: Test offline, check the catalog, publish both, or backfill CurseForge from GitHub
+        type: choice
+        default: test
+        options: [test, check, publish, existing]
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.repository == 'Pandakrieger12/Arachnophobia-Shield' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate source and synchronize the build version
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD origin/main
+          version="$REQUESTED"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          python tools/versions.py "$version"
+          echo "ADDON_VERSION=$version" >> "$GITHUB_ENV"
+          node tools/preview.mjs
+      - name: Test release logic, game data and Lua modules
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-dev.txt
+          python -m unittest discover -s tests -p 'test_*.py'
+          python tools/data.py
+          git diff --exit-code -- ArachnophobiaShield/Data.lua
+          python tests/run.py
+      - name: Package and test the extracted addon
+        run: |
+          python tools/package.py
+          python tests/release.py
+      - name: Resolve live Forever catalog and run selected release mode
+        if: inputs.mode != 'test'
+        env:
+          RELEASE_MODE: ${{ inputs.mode || 'publish' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+        run: python tools/deploy.py

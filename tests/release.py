@@ -8,7 +8,7 @@ from zipfile import ZipFile
 root = Path(__file__).resolve().parents[1]
 folder = "ArachnophobiaShield"
 toc = (root / folder / f"{folder}_Forever.toc").read_text(encoding="utf-8")
-version = re.search(r"^## Version: ([0-9.]+)$", toc, re.M)[1]
+version = re.search(r"^## Version: ([0-9.]+(?:-(?:alpha|beta)\.[1-9][0-9]*)?)$", toc, re.M)[1]
 name = f"{folder}-{version}-Forever.zip"
 archive = root / "dist" / name
 digest = sha256(archive.read_bytes()).hexdigest()

@@ -33,3 +33,7 @@ The browser demonstration in `preview/` is a separate simulation. The offline ve
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup. Run `python tests/run.py` after runtime changes and `python tools/package.py` and `python tests/release.py` for archive validation. Run `python tests/api.py` and `python tools/data.py --verify` when revising API or game data. Check `git diff` after generation. Keep the release ZIP, checksum, release notes and TOC aligned.
 
 The [client checklist](docs/Testbericht.md) is still open. Prioritize a trusted tester's report on combat restrictions and reloads, stacked plates at multiple camera distances, portrait replacement addons, the native switch in isolation, and audio spillover to other creatures. Record the exact build and locale. Keep custom mount IDs opt-in until mappings are verified. No simulated test constitutes a client sign-off.
+
+## Release automation
+
+Use the version grammar and English changelog contract in `tools/versions.py`. The workflow runs on a reviewed version tag or an explicit manual dispatch. The default manual mode is test. Run `python -m unittest discover -s tests -p 'test_*.py'` for offline deployment checks. Preserve the no-redirect policy for authenticated calls and keep tokens confined to the deployment step. A positive CurseForge file ID confirms acceptance. Only report public availability after verification. Never repeat a POST for an unresolved reservation on the separate curseforge-records branch. See the README recovery procedure.

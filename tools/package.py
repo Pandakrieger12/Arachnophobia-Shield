@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from versions import toc_version
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = ROOT / "ArachnophobiaShield"
@@ -16,7 +17,7 @@ OUT = ROOT / "dist"
 
 def manifest():
     toc = TOC.read_text(encoding="utf-8")
-    version = re.search(r"^## Version: (\d+\.\d+\.\d+)$", toc, re.M)[1]
+    version = toc_version(toc)
     modules = [line.strip() for line in toc.splitlines() if line.endswith(".lua")]
     if not modules or any(not re.fullmatch(r"[A-Za-z0-9_]+\.lua", n) for n in modules):
         raise ValueError("Check TOC module paths before packaging")
