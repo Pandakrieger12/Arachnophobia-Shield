@@ -1,0 +1,9 @@
+{
+  "project": "1892659",
+  "version": "1.0.0",
+  "channel": "release",
+  "game_version": 17053,
+  "sha256": "9524301b2f69a4dcae3818fa600ff12c93d7dc18c1582ad9fdbbd5dde446ac56",
+  "state": "reserved",
+  "run": "manual-bootstrap-84d01f8"
+}
