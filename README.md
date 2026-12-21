@@ -1,45 +1,51 @@
-# Arachnophobia Shield · WoW Forever
+# Arachnophobia Shield
 
-**Version 1.0.0 · WoW Forever 1.60.1 · Interface 16001 · Deutsch / English**
+**World of Warcraft Forever 1.60.1 · Interface 16001 · Addon 1.0.0 · English and German**
 
-Das Addon verdeckt erkannte Kreaturen mit einem Motiv, das an ihrer Namensplakette hängt. Es deckt Blizzard-Porträts ab, schaltet ausgewählte Geräuschdateien stumm und bietet einen manuellen Sichtschutz. Es enthält keine Abbildungen von Spinnen.
+Arachnophobia Shield covers selected creatures with a dewdrop, a hare or a rune attached to their nameplates. It can cover Blizzard portraits, mute selected sound files and place an opaque screen over the game on demand.
 
-**Es bleibt ein Risiko sichtbarer Modelle und hörbarer Geräusche.** Die Masken sind zweidimensional. Die Spielfigur bewegt sich auch bei verdeckter Sicht weiter. Das Addon wurde mit Lua und simulierten Spielereignissen getestet. Eine Abnahme im laufenden Spiel steht aus. Wer empfindlich auf die Darstellung reagiert, sollte die Einrichtung und den ersten Praxistest einer vertrauten Person überlassen.
+> **Partial protection.** The 3D models remain in the world. Distance, stacked or hidden nameplates, restricted data and camera movement can expose them. Sounds can still play. The game continues while the screen is covered. Automated tests use simulated game events. Live client verification is pending.
 
-<!-- gitlab-only -->
-## Download und Vorschau
+[Deutsche Anleitung](docs/Handbuch.md) · [English controls](docs/English.md) · [Test report](docs/Testbericht.md)
 
-[Installations-ZIP für Forever](dist/ArachnophobiaShield-1.0.0-Forever.zip) · [SHA-256](dist/ArachnophobiaShield-1.0.0-Forever.zip.sha256) · [Interaktive Vorschau herunterladen](dist/Vorschau.html)
+<!-- repository-only -->
+## Downloads
 
-Die HTML-Datei lokal im Browser öffnen. Sie enthält alle drei Motive und Klangbeispiele. Das Menü bildet die deutsche Addon-Oberfläche nach. Die Beispielwerte kommen aus der Vorschau. Es gibt keine Verbindung zu WoW. Über **Darstellung → Vorschau → Öffnen** lassen sich Breite und Höhe an einer einzelnen Plakette ausprobieren.
+[Installable ZIP](dist/ArachnophobiaShield-1.0.0-Forever.zip) · [SHA-256](dist/ArachnophobiaShield-1.0.0-Forever.zip.sha256) · [Offline preview](dist/Vorschau.html)
 
-![Nachbildung des Menüs mit Tautropfen, Hase und Rune unter vereinfachten Namensplaketten](preview/Vorschau.png)
+Download the HTML file and open it locally to explore the German interface with the original icons and audio cues. The preview uses sample values and contains no spider images.
 
-Die Vorschau lässt sich mit Node.js 24 über `node tools/preview.mjs` aus der [HTML-Vorlage](preview/index.html) und den Addon-Medien neu bauen. Das Installationsarchiv enthält nur das Addon und seine Dokumentation.
+![Simulated settings panel and three nameplate masks showing a dewdrop, a hare and a rune](preview/Vorschau.png)
 
-<!-- /gitlab-only -->
-## Installation
+<!-- /repository-only -->
+## Install
 
-1. WoW vollständig beenden. Im Battle.net-Launcher den Installationsordner der Forever-Version öffnen.
-2. Das Installationsarchiv direkt in `World of Warcraft\_forever_\Interface\AddOns\` entpacken. Falls erforderlich die Verzeichnisse anlegen.
-3. Der Pfad muss auf `AddOns\ArachnophobiaShield\ArachnophobiaShield_Forever.toc` enden. Bei einer doppelten Ordnerebene den inneren Ordner verschieben.
-4. Im Addon-Menü von Forever **Arachnophobia Shield** aktivieren. Es werden keine Bibliotheken oder anderen Addons benötigt.
+1. Exit WoW. Download the file named `ArachnophobiaShield-1.0.0-Forever.zip`. GitHub's automatic source archives include the whole development tree.
+2. Extract the installable ZIP into `World of Warcraft\_forever_\Interface\AddOns\`.
+3. Check that the TOC is at `AddOns\ArachnophobiaShield\ArachnophobiaShield_Forever.toc`, with exactly one addon folder.
+4. Enable **Arachnophobia Shield** on the Forever character screen. No additional addons are required.
 
-## Vor dem ersten Ausflug
+## Set up before travelling
 
-- An einem vertrauten Ort **/ash** eingeben. Unter **Schutz** die Gegnerplaketten und die dauerhafte Anzeige prüfen. Diese Spieloptionen können anfangs ausgeschaltet sein. Das Addon ändert sie nur auf Klick.
-- Unter **Optionen → Tastaturbelegung → Arachnophobia Shield** den **Notfallschutz** auf eine leicht erreichbare freie Taste legen. Er wird ohne Standardtaste ausgeliefert, damit keine bestehende Belegung überschrieben wird. Aktivieren und Aufheben vorab testen.
-- Unter **Darstellung → Vorschau** Motiv, Breite und Höhe prüfen. Für mehr Schutz beim Zielwechsel „Diese Porträts durchgehend abdecken“ aktivieren. Bei Bedarf „Spielwelt bei jedem Treffer abdecken“ testen. Dabei können wichtige Kampfhinweise verdeckt werden.
-- Unter **Diagnose** prüfen, ob die Audio-API verfügbar ist. Im Ausgangszustand fordert das Addon die Stummschaltung von 63 Dateien an. Eine erfolgreiche Anforderung ist kein Hörtest.
+Open **/ash** in a familiar area. Check enemy nameplates and always-show settings under **Protection**. Those settings persist independently of the addon. The experimental native mode switch can only confirm its stored value. A model swap remains unverified.
 
-**Im Notfall** die belegte Taste, einen Rechtsklick auf das Minimap-Schild oder `/ash panic` verwenden. Zum Zurückkehren die Taste erneut drücken, den Befehl wiederholen oder „Spiel wieder anzeigen“ anklicken. Auch bei deaktivierten Filtern verfügbar. Die WoW-Oberfläche muss eingeblendet und funktionsfähig sein.
+Bind **Arachnophobia Shield → Emergency cover** in Key Bindings. Test the shortcut, right-click the minimap button or type **/ash panic**. Press the key again, use the same command or click **Return to game** to dismiss. The cover requires a visible, functioning UI. It remains available when the normal filters are off.
 
-## Handbuch und Nachweise
+Calibrate mask size and vertical offset under **Visuals → Preview**. Try a temporary override on a familiar, harmless NPC. If seeing a creature could cause distress, ask a trusted person to check live coverage.
 
-- [Bedienung und Grenzen](docs/Handbuch.md)
-- [English quick start and controls](docs/English.md)
-- [Recherche, Datenherkunft und API-Grenzen](docs/Technik.md)
-- [Testbericht mit Abnahmeplan](docs/Testbericht.md)
-- [NPC-Liste](docs/NPC.csv) und [Audiodateien](docs/Sounds.csv)
+| Feature | What to expect |
+| --- | --- |
+| Detection | 185 indexed NPC IDs plus public family IDs, optional name matching and individual overrides. Optional scorpids and user-specified mount auras. |
+| Visuals | Local masks, permanent or selective target, focus and pet portrait covers, center fallback and optional automatic full-world cover. |
+| Sound | 73 identified files, 63 requested by default. File mutes affect all users of the same sound in the client. Optional tones use approximate events. |
+| Diagnostics | `/ash diag` shows token counts, mute requests, API status and optional event timings. |
 
-Zum Entfernen zuerst `/ash off` verwenden, einen aktiven Notfallschutz aufheben, bei Bedarf manuell geänderte Spieloptionen zurückstellen und regulär ausloggen. Danach den Addon-Ordner entfernen. Bleiben Töne stumm, WoW vollständig neu starten und weitere Sound-Addons prüfen.
+Use `/ash clear` to turn off the automatic full-world and center layers. Before removal, run `/ash off`, dismiss emergency cover, restore any game settings you changed and log out. Then remove the addon folder. Restart WoW if sounds stay muted.
+
+## Development
+
+The [technical notes](docs/Technik.md) explain model limitations, [creature IDs](docs/NPC.csv) and [sound mappings](docs/Sounds.csv). See the [changelog](CHANGELOG.md), [license](LICENSE) and [third-party notices](THIRD_PARTY.md).
+
+<!-- repository-only -->
+Clone this repository and open its root in Cursor. Start with [AGENTS.md](AGENTS.md) for the architecture and open work, and [CONTRIBUTING.md](CONTRIBUTING.md) for environment setup, tests and packaging. All developer tools run outside WoW.
+<!-- /repository-only -->

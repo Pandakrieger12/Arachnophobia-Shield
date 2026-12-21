@@ -54,3 +54,12 @@ for path in addon.glob('Media/*'):
     if path.suffix=='.ogg': assert raw.startswith(b'OggS') and b'vorbis' in raw
     else: assert raw[2]==2 and raw[12:17]==bytes([0,1,0,1,32])
 print('TOC, bindings, media OK')
+
+# Compare source data against the actual Lua arrays in both the checkout and ZIP.
+for attribute, filename, field in [('npcs','NPC.csv','NPC'), ('files','Sounds.csv','FileDataID')]:
+    with (root/'docs'/filename).open(encoding='utf-8') as stream:
+        records = list(csv.DictReader(stream))
+    expected = {int(r[field]): r['category'] for r in records}
+    actual = [(value, category) for category, group in g.A[attribute].items() for value in group.values()]
+    assert len(records) == len(expected) == len(actual) and dict(actual) == expected, filename
+print('CSV and Lua category mappings OK')

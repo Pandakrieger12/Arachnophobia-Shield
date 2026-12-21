@@ -1,38 +1,77 @@
-"""Build and smoke-test the exact archive contents in a temporary directory."""
+"""Build the install ZIP from an explicit manifest and test the extracted addon."""
+import hashlib
 from pathlib import Path
-import tempfile, hashlib, subprocess, sys, zipfile, shutil
-root=Path(__file__).resolve().parents[1]
-folder='ArachnophobiaShield'
-out=root/'dist'
-out.mkdir(exist_ok=True)
-archive=out/'ArachnophobiaShield-1.0.0-Forever.zip'
-entries={p.relative_to(root).as_posix():p for p in (root/folder).rglob('*')
-         if p.suffix in {'.toc','.lua','.xml','.tga','.ogg'} and not p.name.startswith('Custom_')}
-entries[folder+'/README.md']=root/'README.md'
-for p in (root/'docs').glob('*'):
-    if p.suffix in {'.md','.csv'}:
-        entries[folder+'/docs/'+p.name]=p
-def contents(path):
-    data=path.read_bytes()
-    if path == root/'README.md' and b'<!-- gitlab-only -->' in data:
-        start=data.index(b'<!-- gitlab-only -->')
-        end=data.index(b'<!-- /gitlab-only -->\n',start)
-        data=data[:start]+data[end+len(b'<!-- /gitlab-only -->\n'):]
-    return data
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
 
-with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-    for dest,path in sorted(entries.items()):
-        z.writestr(zipfile.ZipInfo(dest,(2026,12,21,0,0,0)),contents(path),compress_type=zipfile.ZIP_DEFLATED)
-with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(archive) as z:
-    assert z.testzip() is None
-    z.extractall(tmp)
-    tmp=Path(tmp)
-    for dest,path in entries.items():
-        assert contents(path)==(tmp/dest).read_bytes()
-    assert (tmp/folder/(folder+'_Forever.toc')).exists()
-    shutil.copytree(root/'tests',tmp/'tests')
-    shutil.copytree(tmp/folder/'docs',tmp/'docs')
-    subprocess.run([sys.executable,str(tmp/'tests'/'run.py')],check=True,cwd=tmp)
-digest=hashlib.sha256(archive.read_bytes()).hexdigest()
-archive.with_suffix('.zip.sha256').write_text(digest+'  '+archive.name+'\n')
-print(archive.name,len(entries),'files,',archive.stat().st_size,'bytes',digest)
+ROOT = Path(__file__).resolve().parents[1]
+ADDON = ROOT / "ArachnophobiaShield"
+TOC = ADDON / "ArachnophobiaShield_Forever.toc"
+OUT = ROOT / "dist"
+
+
+def manifest():
+    toc = TOC.read_text(encoding="utf-8")
+    version = re.search(r"^## Version: (\d+\.\d+\.\d+)$", toc, re.M)[1]
+    modules = [line.strip() for line in toc.splitlines() if line.endswith(".lua")]
+    if not modules or any(not re.fullmatch(r"[A-Za-z0-9_]+\.lua", n) for n in modules):
+        raise ValueError("Check TOC module paths before packaging")
+    paths = [TOC, ADDON / "Bindings.xml", *(ADDON / n for n in modules)]
+    paths.extend(ADDON / "Media" / n for n in (
+        "Dew.tga", "Hare.tga", "Ward.tga", "Drop.ogg", "Bloom.ogg", "Rest.ogg"
+    ))
+    entries = {p.relative_to(ROOT).as_posix(): p for p in paths}
+    for name in (
+        "README.md", "LICENSE", "THIRD_PARTY.md", "CHANGELOG.md",
+        "licenses/Classic-DB/LICENSE.md", "docs/English.md", "docs/Handbuch.md",
+        "docs/Technik.md", "docs/Testbericht.md", "docs/NPC.csv", "docs/Sounds.csv"
+    ):
+        entries[f"{ADDON.name}/{name}"] = ROOT / name
+    for p in entries.values():
+        if p.is_symlink() or not p.resolve().is_relative_to(ROOT):
+            raise ValueError(f"Unexpected symlink or external file: {p.name}")
+    return version, entries
+
+
+def contents(path):
+    if path == ROOT / "README.md":
+        text = path.read_text(encoding="utf-8")
+        return re.sub(r"<!-- repository-only -->.*?<!-- /repository-only -->\n",
+                      "", text, flags=re.S).rstrip().encode("utf-8") + b"\n"
+    return path.read_bytes()
+
+
+def build():
+    if not __debug__:
+        raise RuntimeError("Enable assertions for release testing")
+    version, entries = manifest()
+    OUT.mkdir(exist_ok=True)
+    name = f"{ADDON.name}-{version}-Forever.zip"
+    with tempfile.TemporaryDirectory(dir=OUT) as work:
+        staging = Path(work)
+        archive = staging / name
+        with zipfile.ZipFile(archive, "w") as z:
+            for dest, path in sorted(entries.items()):
+                info = zipfile.ZipInfo(dest)
+                info.external_attr = 0o100644 << 16
+                z.writestr(info, contents(path), compress_type=zipfile.ZIP_DEFLATED)
+        with zipfile.ZipFile(archive) as z:
+            assert z.testzip() is None and sorted(z.namelist()) == sorted(entries)
+            z.extractall(staging)
+        for dest, path in entries.items():
+            assert contents(path) == (staging / dest).read_bytes()
+        shutil.copytree(ROOT / "tests", staging / "tests")
+        shutil.copytree(staging / ADDON.name / "docs", staging / "docs")
+        subprocess.run([sys.executable, str(staging / "tests/run.py")], check=True, cwd=staging)
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        archive.replace(OUT / name)
+        (OUT / (name + ".sha256")).write_text(f"{digest}  {name}\n", encoding="ascii", newline="\n")
+    print(name, len(entries), "files", digest)
+
+
+if __name__ == "__main__":
+    build()

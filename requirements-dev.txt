@@ -1,0 +1,2 @@
+# Offline Lua test harness and release packaging
+lupa==2.9

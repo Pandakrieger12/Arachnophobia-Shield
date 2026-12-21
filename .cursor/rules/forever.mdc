@@ -1,0 +1,12 @@
+---
+description: WoW Forever Lua, settings and accessibility constraints
+globs: "ArachnophobiaShield/**/*.lua"
+alwaysApply: false
+---
+
+Read AGENTS.md for load order and validation. Preserve Lua 5.1 compatibility.
+Use the private addon table passed through varargs. Bind only supported public
+Forever APIs and honor secret values and forbidden frames before inspecting them.
+Keep emergency cover independent of normal filters. Never include spider imagery
+in test examples. Update both locales for user-facing changes and run
+`python tests/run.py` from the repository root.

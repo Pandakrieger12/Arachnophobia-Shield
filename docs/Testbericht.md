@@ -31,9 +31,10 @@ python3 tests/run.py
 python3 tests/api.py
 python3 tools/data.py --verify
 python3 tools/package.py
+python3 tests/release.py
 ```
 
-Der zweite und dritte Befehl benötigen Internet. Der dritte schreibt Data.lua aus den geprüften CSVs erneut. Der vierte baut die ZIP, vergleicht den entpackten Inhalt und führt die Offline-Tests erneut mit diesem Inhalt aus. Die Skripte und Testdoubles liegen im Projekt, außerhalb der vom Spiel geladenen Dateien.
+Der zweite und dritte Befehl benötigen Internet. Der dritte schreibt Data.lua aus den geprüften CSVs erneut. Der vierte baut die ZIP, vergleicht den entpackten Inhalt und führt die Offline-Tests erneut mit diesem Inhalt aus. Der fünfte prüft die Prüfsumme, Dateien, Versionsangaben und lokalen Dokumentationslinks. Die Skripte und Testdoubles liegen im Projekt, außerhalb der vom Spiel geladenen Dateien.
 
 ## Abnahme im Spiel
 

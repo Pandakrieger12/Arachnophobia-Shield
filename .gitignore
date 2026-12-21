@@ -1,6 +1,46 @@
+# Local credentials, signing keys and environment overrides
+.env
+.env.*
+!.env.example
+.envrc
+.netrc
+.npmrc
+.pypirc
+.git-credentials
+*.pem
+*.p12
+*.pfx
+*.key
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets/
+*.token
+
+# Local Python and editor state
+.venv/
+venv/
 __pycache__/
 *.py[cod]
-.venv/
+.pytest_cache/
+.coverage*
+.idea/
+.vscode/
+.cursor/*
+!.cursor/rules/
+*.swp
+*.log
 .DS_Store
 Thumbs.db
+node_modules/
+build/
+*.bundle
+
+# WoW account data and player-provided media
+WTF/
+Cache/
+Logs/
+Screenshots/
+SavedVariables/
 ArachnophobiaShield/Media/Custom_*.ogg
+*.bak
