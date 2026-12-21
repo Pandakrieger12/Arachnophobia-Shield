@@ -1,0 +1,4 @@
+<Bindings>
+    <Binding name="ASH_PANIC" header="ASHIELD">ArachnophobiaShield_Panic()</Binding>
+    <Binding name="ASH_PANEL" header="ASHIELD">ArachnophobiaShield_Panel()</Binding>
+</Bindings>

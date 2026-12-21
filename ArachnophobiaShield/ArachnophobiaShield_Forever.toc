@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Arachnophobia Shield
+## Notes: Nameplate masks, portrait protection and selective audio for WoW Forever. /ash
+## Notes-deDE: Sichtschutz, Porträtfilter und selektive Tonfilter für WoW Forever. /ash
+## Version: 1.0.0
+## SavedVariables: ArachnophobiaShieldDB
+## IconTexture: Interface\AddOns\ArachnophobiaShield\Media\Ward.tga
+
+Locale.lua
+Data.lua
+Settings.lua
+Detection.lua
+Audio.lua
+Visual.lua
+Panel.lua
+Core.lua

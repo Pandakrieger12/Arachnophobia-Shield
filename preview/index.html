@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arachnophobia Shield · Vorschau</title>
+<style>
+:root{--ink:#0b1622;--mask:#0c1b28;--gold:#f2cc85;--mint:#87ebd1;--pale:#e6f0f7;--field:#1a3342;--rule:#d1a661}
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,#314b59);font:14px/1.45 var(--font-sans,"Liberation Sans",system-ui,sans-serif)}
+main{max-width:680px;margin:auto}
+button{color:inherit;font:inherit;cursor:pointer;background:var(--field);border:0;padding:0;min-height:30px}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+button:hover{filter:brightness(1.25)}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick,.sample,.mask{min-width:0;grid-template-columns:minmax(0,1fr)}
+.pick{border-radius:var(--radius,10px);display:grid;justify-items:center;gap:12px;padding:17px 6px 12px;color:var(--pale);background:linear-gradient(160deg,#2b4955,#152735 72%);box-shadow:inset 0 0 0 1px #91b9bb40}
+.pick[aria-pressed=true]{color:var(--gold);box-shadow:inset 0 0 0 2px var(--rule)}
+.sample{width:min(90%,165px);display:grid;justify-items:center}
+.bar{background:#59b88f;aspect-ratio:130/12;width:78.788%}
+.mask{width:100%;aspect-ratio:1/.78;background:var(--mask);display:grid;place-items:center}
+.mask img{min-width:0;width:73%;height:auto;display:block}
+.pick b{font-size:14px;font-weight:600}
+.note{font-size:13px;margin:12px 0 16px}
+#window{position:relative;max-width:640px;margin:auto;border-top:2px solid var(--rule);background:var(--ink);color:var(--pale);font:14px/1.27 Arial,"Liberation Sans",sans-serif;min-height:512px;padding:9px 22px 16px}
+header{display:flex;align-items:center;gap:14px}
+header img{width:54px;height:54px}
+header strong{font:700 20px/1.2 Georgia,"Liberation Serif",serif;color:var(--gold)}
+header small{display:block;color:var(--mint);letter-spacing:2.6px;font-size:10px;margin-top:5px}
+#close{margin-left:auto;width:36px;height:32px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:11px 0 12px}
+nav button{background:#142635;height:34px}
+nav button[aria-pressed=true]{background:#2b4752;color:var(--gold)}
+#rows{min-height:312px}
+.row{min-height:36px;padding:3px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
+.row:nth-child(odd){background:#132431}
+.row>button{width:162px;flex-shrink:0;background:#243342}
+.row>button[aria-pressed=true]{background:#174f4f;color:var(--mint)}
+.adjust{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.adjust button{width:32px}
+.adjust .play{width:70px;margin-right:8px}
+output{width:124px;text-align:center;color:var(--gold)}
+#hint{color:var(--gold);margin:14px 7px 0;line-height:1.35}
+#cover{position:absolute;inset:0;background:var(--mask);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;z-index:2;padding:16px;text-align:center}
+#cover img{width:112px}
+#cover b{font-size:20px;color:var(--gold)}
+#cover button,#reopen{width:216px;min-height:38px;background:#1f4752;color:var(--pale)}
+#reopen{display:block;margin:auto}
+#calibration{text-align:center;background:#09111b;padding:12px 0}
+#scene{max-width:100%;width:420px;aspect-ratio:420/670;position:relative;margin:0 auto}
+#scene .bar{position:absolute;width:30.95238%;top:26%;left:50%;transform:translateX(-50%)}
+#scene .mask{position:absolute;left:50%;transform:translateX(-50%)}
+#calibration .adjust{justify-content:center;margin:8px 0}
+#calibration output{width:190px}
+#back{width:90%}
+#report{padding:10px;line-height:1.8}
+#report b{color:var(--gold)}
+@media(max-width:550px){
+.gallery{gap:6px}.pick{padding:12px 3px 8px;gap:7px}.pick b,.note{font-size:12px}
+#window{padding:12px 8px;font-size:12px}
+header{gap:8px}header strong{font-size:16px}header img{width:42px;height:42px}header small{font-size:8px;letter-spacing:1.3px}
+nav{gap:2px;grid-template-columns:1fr 1.4fr .9fr 1.3fr 1.15fr}nav button{font-size:clamp(10px,2.9vw,12px)}
+.row{padding:4px;min-height:43px}.row>button{width:104px}
+.adjust button{width:28px}.adjust .play{width:44px;margin-right:1px}output{width:80px}
+#hint{margin:12px 3px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="gallery" aria-label="Motiv auswählen"></section>
+<p class="note">Wähle ein Motiv und teste die fünf Reiter. Diese Nachbildung verwendet die Originalgrafiken des Addons. Änderungen gelten nur in der Vorschau.</p>
+<button hidden id="reopen">Menü öffnen · /ash</button>
+<section id="window" aria-label="Nachbildung der Addon-Einstellungen">
+<div id="settings">
+<header><img id="badge" alt=""><div><strong>Arachnophobia Shield</strong><small>WOW FOREVER　/　1.0.0</small></div><button id="close" aria-label="Menü schließen">X</button></header>
+<nav aria-label="Einstellungen"></nav>
+<div id="rows"></div>
+<p id="hint"></p>
+</div>
+<div hidden id="calibration">
+<b>Vorschau · normale Plakette</b>
+<div id="scene"><div class="bar"></div><div class="mask"><img alt=""></div></div>
+<div id="sliders"></div><button id="back">Zurück</button>
+</div>
+<div hidden id="cover"><img alt=""><b>Notfallschutz aktiv</b><span>Taste erneut drücken oder /ash panic eingeben</span><button>Spiel wieder anzeigen</button></div>
+</section>
+</main>
+<script>
+const $=q=>document.querySelector(q);
+const files=["Dew.png","Hare.png","Ward.png"], styles=['Tautropfen','Hase','Rune'];
+const cues=["../ArachnophobiaShield/Media/Drop.ogg","../ArachnophobiaShield/Media/Bloom.ogg","../ArachnophobiaShield/Media/Rest.ogg"];
+const tones=['Aus','Tropfen','Blüte','Ruhe','Eigene OGG'];
+const tabs=['Schutz','Darstellung','Klang','Erkennung','Diagnose'];
+const hints=[
+'Teilschutz. Spieloptionen bleiben unabhängig gespeichert. Notfallschutz unter Tastaturbelegung zuweisen. Das Spiel läuft weiter.',
+'Plaketten folgen der Kamera. Der Umriss kann sichtbar bleiben. Positive Werte verschieben nach oben. Der automatische Schutz verdeckt auch Kämpfe.',
+'Wähle „Sanfte Klänge“ für die drei Originaltöne des Addons. Eigene OGG-Dateien lassen sich im Spiel einrichten.',
+'Regeln für Bild und Klänge per /ash add 123, /ash ignore 123 oder /ash remove 123. Reittierzauber per /ash mount 123 umschalten.',
+'Beispieldaten der Vorschau. Messwerte und der Zustand des Clients sind erst in WoW verfügbar.'];
+let page=1, sound;
+const d={style:0,size:165,offset:0,portraits:true,permanent:false,fallback:true,curtain:false,enabled:true,enemy:false,always:true,native:false,minimap:true,pets:false,mode:1,appear:1,hit:2,death:3,cooldown:2,steps:true,ambient:false,spider:true,kin:true,scorpion:false,names:true,cautious:false,mounts:true,rule:0,profile:false};
+function make(parent,tag,text){const item=document.createElement(tag);if(text!==undefined)item.textContent=text;parent.append(item);return item}
+function btn(parent,text,action){const b=make(parent,'button',text);b.onclick=action;return b}
+function pressed(b,v){b.setAttribute('aria-pressed',String(v))}
+styles.forEach((s,i)=>{
+ const b=btn($('.gallery'),'',()=>{d.style=i;draw()});b.className='pick';
+ const sample=make(b,'div');sample.className='sample';
+ make(sample,'div').className='bar';
+ const m=make(sample,'div');m.className='mask';
+ const img=make(m,'img');img.src=files[i];img.alt='';
+ make(b,'b',s);
+});
+tabs.forEach((t,i)=>btn($('nav'),t,()=>{page=i;draw()}));
+function row(label){const r=make($('#rows'),'div');r.className='row';make(r,'span',label);return r}
+function toggle(k,label){const b=btn(row(label),d[k]?'An':'Aus',()=>{d[k]=!d[k];draw()});pressed(b,d[k]);b.setAttribute('aria-label',label)}
+function step(k,label,list,min,max,delta=1,audio=false,calibration=false){
+ const r=make(calibration?$('#sliders'):row(label),'div');r.className='adjust';
+ const val=audio&&d.mode<2?0:audio&&d.mode===2?['appear','hit','death'].indexOf(k)+1:d[k];
+ if(audio){
+  const play=btn(r,'Hören',()=>{
+    if(sound)sound.pause();
+    sound=new Audio(cues[val-1]);sound.play().catch(()=>{$('#hint').textContent='Der Browser kann diese OGG-Datei hier nicht wiedergeben.'});
+  });
+  play.className='play';play.disabled=!val||val===4;
+ }
+ function change(sign){
+  d[k]=list?(d[k]+sign+list.length)%list.length:Math.max(min,Math.min(max,d[k]+sign*delta));
+  if(audio)d.mode=3;
+  draw();
+ }
+ btn(r,'−',()=>change(-1)).setAttribute('aria-label',label+' verringern');
+ make(r,'output',(calibration?label+'  ':'')+(list?list[val]:val));
+ btn(r,'+',()=>change(1)).setAttribute('aria-label',label+' erhöhen');
+}
+function visualControls(cal){
+ step('size','Maskenbreite',null,80,420,10,false,cal);
+ step('offset','Höhenversatz',null,-160,160,5,false,cal);
+}
+function showCal(on){$('#settings').hidden=on;$('#calibration').hidden=!on;draw()}
+function draw(){
+ const focus=document.activeElement, key=focus.getAttribute('aria-label');
+ document.querySelectorAll('.pick').forEach((b,i)=>pressed(b,i===d.style));
+ document.querySelectorAll('nav button').forEach((b,i)=>pressed(b,i===page));
+ for(const img of document.querySelectorAll('#window img'))img.src=files[d.style];
+ $('#rows').replaceChildren();$('#sliders').replaceChildren();$('#hint').textContent=hints[page];
+ if(!$('#calibration').hidden){
+  $('#scene .mask').style.width=d.size/420*100+'%';
+  $('#scene .mask').style.top=26+(12-d.offset)/670*100+'%';
+  visualControls(true);
+ }else if(page===0){
+  toggle('enabled','Filter aktivieren');toggle('enemy','Spieloption · Gegnerplaketten');toggle('always','Spieloption · Plaketten immer zeigen');
+  toggle('native','Spieloption · Nativer Modus (ungeprüft)');toggle('minimap','Minimap-Schaltfläche');
+  make(row('Notfallschutz'),'span','Nicht belegt');btn(row('Schutz testen'),'/ash panic',()=>{$('#cover').hidden=false;$('#cover button').focus()});
+  toggle('pets','Spieloption · Gegnerbegleiter');
+ }else if(page===1){
+  step('style','Motiv',styles);visualControls(false);
+  toggle('portraits','Porträts von Ziel, Fokus und Begleiter');
+  toggle('permanent','Diese Porträts durchgehend abdecken');toggle('fallback','Mittige Abdeckung bei fehlender Plakette');
+  toggle('curtain','Spielwelt bei jedem Treffer abdecken');btn(row('Vorschau · normale Plakette'),'Öffnen',()=>showCal(true));
+ }else if(page===2){
+  step('mode','Tonmodus',['Original','Stummschalten','Sanfte Klänge','Individuell']);
+  for(const [k,l] of [['appear','Plakette erscheint'],['hit','Treffer erlitten'],['death','Tod']])step(k,l,tones,0,4,1,true);
+  step('cooldown','Mindestabstand der Klänge (s)',null,1,10);
+  toggle('steps','Geteilte Schrittgeräusche');toggle('ambient','Flügelatmosphäre in Naxxramas');
+ }else if(page===3){
+  toggle('spider','Spinnen und Bosse');toggle('kin','Untote und ähnliche Kreaturen');toggle('scorpion','Skorpide (geteilte Töne)');
+  toggle('names','Zusätzlicher DE/EN-Namensabgleich');toggle('cautious','NPCs mit gesperrter Identität abdecken');toggle('mounts','Eigene Reittierzauber');
+  btn(row('Ausnahme für Ziel-NPC'),['30 · Auto','30 · Abdecken','30 · Ignorieren'][d.rule],()=>{d.rule=(d.rule+1)%3;draw()});
+ }else{
+  toggle('profile','Ereigniszeiten messen');
+  const r=row('Neu messen');btn(r,'Statistik löschen',null).disabled=btn(r,'Neu messen',null).disabled=true;
+  const n=d.enabled&&d.mode?(35*d.spider+23*d.kin+9*d.scorpion+(d.spider||d.kin?5*d.steps+Number(d.ambient):0)):0;
+  const report=make($('#rows'),'div');report.id='report';
+  make(report,'b','Beispiel · ohne Verbindung zum Spiel');
+  for(const line of ['Client 1.60.1 · Interface 16001 · deDE','Treffer (Tokens) –   ·   Spitze –   ·   Masken erstellt –','Prüfungen –   ·   Gesperrt –   ·   Fehler –','Für Stummschaltung ausgewählt '+n+' / 73','Ereignisse –   ·   Mittel – ms   ·   Max – ms','Ziel-ID 30   ·   Regeln '+Number(d.rule!==0)+'   ·   Reittierzauber 0'])make(report,'div',line);
+ }
+ if(key&&!focus.isConnected)Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')===key)?.focus({preventScroll:true});
+}
+$('#back').onclick=()=>showCal(false);
+$('#cover button').onclick=()=>$('#cover').hidden=true;
+$('#close').onclick=()=>{$('#window').hidden=true;$('#reopen').hidden=false};
+$('#reopen').onclick=()=>{$('#window').hidden=false;$('#reopen').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cover').hidden)$('#cover').hidden=true;else if(!$('#calibration').hidden)showCal(false)}});
+draw();
+</script>
+</body>
+</html>

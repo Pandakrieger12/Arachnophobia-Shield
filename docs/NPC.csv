@@ -1,0 +1,186 @@
+NPC,category,classicDisplay,foreverModel,ForeverTooltip
+30,spider,382,63,Forest Spider
+43,spider,368,30,Mine Spider
+120,spider,366,63,Forest Stalker
+217,spider,955,30,Venom Web Spider
+442,spider,366,63,Tarantula
+471,spider,2541,30,Mother Fang
+505,spider,520,63,Greater Tarantula
+539,spider,958,30,Pygmy Venom Web Spider
+569,spider,2541,30,Green Recluse
+574,spider,963,30,Naraxis
+616,spider,821,63,Chatter
+769,spider,336,63,Deathstrike Tarantula
+858,spider,2543,63,Sorrow Spinner
+930,spider,368,30,Black Widow Hatchling
+949,spider,545,30,Carrion Recluse
+1111,spider,711,30,Leech Stalker
+1112,spider,955,30,Leech Widow
+1184,spider,827,63,Cliff Lurker
+1185,spider,520,63,Wood Lurker
+1195,spider,827,63,Forest Lurker
+1392,spider,418,30,Xon
+1504,spider,513,30,Young Night Web Spider
+1505,spider,30,30,Night Web Spider
+1555,spider,368,30,Vicious Night Web Spider
+1688,spider,368,30,Night Web Matriarch
+1780,spider,827,63,Moss Stalker
+1781,spider,760,63,Mist Creeper
+1821,spider,1091,63,Carrion Lurker
+1822,spider,1087,30,Venom Mist Lurker
+1824,spider,1088,30,Plague Lurker
+1986,spider,709,63,Webwood Spider
+1994,spider,759,63,Githyiss the Vile
+1998,spider,760,63,Webwood Lurker
+1999,spider,759,63,Webwood Venomfang
+2000,spider,1989,63,Webwood Silkspinner
+2001,spider,6808,63,Giant Webwood Spider
+2348,spider,8014,63,Elder Moss Creeper
+2349,spider,6808,63,Giant Moss Creeper
+2350,spider,1989,63,Forest Moss Creeper
+2563,spider,1103,63,Plains Creeper
+2565,spider,1104,63,Giant Plains Creeper
+2686,spider,1157,30,Witherbark Broodguard
+2707,spider,7536,892,Shadra
+3124,scorpion,2485,218,Scorpid Worker
+3125,scorpion,2486,218,Clattering Scorpid
+3126,scorpion,2487,218,Armored Scorpid
+3127,scorpion,2732,218,Venomtail Scorpid
+3226,scorpion,2488,218,Corrupted Scorpid
+3250,scorpion,2730,218,Silithid Creeper
+3252,scorpion,2731,218,Silithid Swarmer
+3281,scorpion,2864,218,Sarkoth
+3819,spider,1103,63,Wildthorn Stalker
+3820,spider,336,63,Wildthorn Venomspitter
+3821,spider,1104,63,Wildthorn Lurker
+4005,spider,760,63,Deepmoss Creeper
+4006,spider,1989,63,Deepmoss Webspinner
+4007,spider,759,63,Deepmoss Venomspitter
+4040,spider,959,30,Cave Stalker
+4139,scorpion,2491,218,Scorpid Terror
+4140,scorpion,3247,218,Scorpid Reaver
+4263,spider,957,30,Deepmoss Hatchling
+4264,spider,336,63,Deepmoss Matriarch
+4376,spider,545,30,Darkmist Spider
+4377,spider,2539,30,Darkmist Lurker
+4378,spider,2538,30,Darkmist Recluse
+4379,spider,2541,30,Darkmist Silkspinner
+4380,spider,2537,30,Darkmist Widow
+4411,spider,2424,63,Darkfang Lurker
+4412,spider,2546,63,Darkfang Creeper
+4413,spider,2543,63,Darkfang Spider
+4414,spider,2542,63,Darkfang Venomspitter
+4415,spider,11348,63,Giant Darkfang Spider
+4696,scorpion,2729,218,Scorpashi Snapper
+4697,scorpion,2765,218,Scorpashi Lasher
+4699,scorpion,2766,218,Scorpashi Venomlash
+5422,scorpion,2414,218,Scorpid Hunter
+5423,scorpion,10987,218,Scorpid Tail Lasher
+5424,scorpion,10986,218,Scorpid Dunestalker
+5445,scorpion,2730,218,Tamed Scorpid
+5446,spider,910,63,Tamed Spider
+5823,scorpion,2491,218,Death Flayer
+5856,spider,4456,30,Glassweb Spider
+5857,spider,4457,63,Searing Lava Spider
+5858,spider,7510,63,Searing Lava Spider
+5937,scorpion,10988,218,Vile Sting
+5987,scorpion,6069,218,Scorpok Snapper
+5988,scorpion,6068,218,Scorpok Stinger
+5989,scorpion,6070,218,Scorpok Lasher
+7022,scorpion,2488,218,Venomlash Scorpid
+7078,scorpion,5985,218,Cleft Scorpid
+7319,spider,6214,63,Lady Sathrah
+7349,kin,6842,250,Tomb Fiend
+7351,kin,3004,250,Tomb Reaver
+7355,kin,7845,250,Tuten'kash
+7405,scorpion,5985,218,Deadly Cleft Scorpid
+7411,spider,6213,63,Spirit of Sathrah
+7768,spider,513,30,Witherbark Bloodling
+7803,scorpion,2414,218,Scorpid Duneburrower
+8277,spider,4458,63,Rekk'tilac
+8301,scorpion,10983,218,Clack the Reaver
+8555,kin,3004,250,Crypt Fiend
+8556,kin,11178,250,Crypt Walker
+8557,kin,6841,250,Crypt Horror
+8558,kin,9758,250,Crypt Slayer
+8559,kin,3004,250,Undead Nerubian
+8762,spider,8014,63,Timberweb Recluse
+8926,scorpion,7347,218,Deep Stinger
+8933,spider,8014,63,Cave Creeper
+9031,kin,3004,250,Anub'shiah
+9032,spider,8271,30,Hedrum the Creeper
+9691,scorpion,8970,218,Venomtip Scorpid
+9695,scorpion,10984,218,Deathlash Scorpid
+9698,scorpion,10985,218,Firetail Scorpid
+9701,scorpion,2864,218,Spire Scorpid
+10359,spider,418,30,Sri'skulk
+10374,spider,9755,30,Spire Spider
+10375,spider,9756,30,Spire Spiderling
+10376,spider,9755,30,Crystal Fang
+10412,kin,6841,250,Crypt Crawler
+10413,kin,9758,250,Crypt Beast
+10437,kin,9793,250,Nerub'enkan
+10461,spider,9829,30,Plagued Insect
+10596,spider,9929,30,Mother Smolderweb
+10598,spider,9997,30,Smolderweb Hatchling
+11370,spider,963,30,Razzashi Broodwidow
+11551,kin,11178,250,Necrofiend
+11735,scorpion,15383,218,Stonelash Scorpid
+11736,scorpion,15384,218,Stonelash Pincer
+11737,scorpion,15385,218,Stonelash Flayer
+11738,spider,8014,63,Sand Skitterer
+11739,spider,711,30,Rock Stalker
+11921,spider,11348,63,Besseleth
+12433,spider,368,30,Krethis Shadowspinner
+13160,spider,13111,30,Carrion Swarmer
+14266,spider,1103,63,Shanda the Spinner
+14279,spider,1091,63,Creepthess
+14472,spider,1104,63,Gretheer
+14476,scorpion,6068,218,Krellack
+14510,spider,,,High Priestess Mar'li
+14532,spider,14950,30,Razzashi Venombrood
+14694,kin,14698,250,Necrosis
+14704,kin,14705,250,Skittering Dread
+14705,kin,11174,250,Nerubian Webspinner
+14880,spider,15072,30,Razzashi Skitterer
+14881,spider,2536,30,Spider
+15041,spider,15136,30,Spawn of Mar'li
+15196,scorpion,15327,218,Deathclasp
+15240,scorpion,15533,218,Vekniss Hive Crawler
+15317,scorpion,9749,218,Qiraji Scorpion
+15336,scorpion,15336,218,Hive'Zara Tail Lasher
+15476,scorpion,15469,218,Scorpion
+15952,spider,15928,2243,Maexxna
+15956,kin,15931,2234,Anub'Rekhan
+15974,spider,15937,30,Dread Creeper
+15975,spider,15938,30,Carrion Spinner
+15976,spider,15939,30,Venom Stalker
+15977,spider,959,30,Infectious Skitterer
+15978,kin,15941,250,Crypt Reaver
+15979,kin,15942,250,Tomb Horror
+16184,kin,14698,250,Nerubian Overseer
+16441,kin,16586,2234,Guardian of Icecrown
+16453,spider,15939,30,Necro Stalker
+16573,kin,14698,250,Crypt Guard
+17055,spider,13111,30,Maexxna Spiderling
+217588,spider,,,Arbor Tarantula
+221169,spider,,,Black Widow Broodmother
+231980,spider,,,Shadra
+238244,spider,,,Cellar Spider
+238450,kin,,,Crypt Fiend
+238556,spider,,,Cursed Spiderling
+238628,spider,,,Broodwidow
+238941,spider,,,Spider
+249064,spider,,,Ethereal Spider
+250484,spider,,,Spider
+250488,spider,,,Tarantula
+250619,spider,,,Broodwidow
+250741,spider,,,Spider
+256040,spider,,,Deep Widow
+260803,spider,,,Highland Spider
+264082,spider,,,Broodmother Valraxx
+266345,spider,,,Spider
+268420,spider,,,Skittering Spider
+271898,spider,,,Greater Tarantula
+271988,spider,,,Greater Tarantula
+272096,spider,,,Befouled Webwood
