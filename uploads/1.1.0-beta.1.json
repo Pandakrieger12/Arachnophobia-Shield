@@ -4,6 +4,7 @@
   "channel": "beta",
   "game_version": 17053,
   "sha256": "01def8fd6412a1bf1450dd21b93be1230bd3b2146b7d35a42d104eda03e8945c",
-  "state": "reserved",
-  "run": null
+  "state": "accepted",
+  "run": null,
+  "file_id": 10533040
 }
