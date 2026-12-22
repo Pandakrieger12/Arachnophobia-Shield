@@ -1,10 +1,10 @@
 # Arachnophobia Shield
 
+> **Beta · Partial protection only.** This addon is still in development. WoW Forever limits what addons can hide. Spiders, including defeated ones, may remain visible and sounds may still play. Live client verification is pending.
+
 **World of Warcraft Forever 1.60.1 · Interface 16001 · Addon 1.1.0-beta.1 · Public beta · Six languages**
 
 Arachnophobia Shield covers selected creatures with a dewdrop, a hare or a rune attached to their nameplates. It can cover Blizzard portraits, mute selected sound files and place an opaque screen over the game on demand.
-
-> **Partial protection.** The 3D models remain in the world. Distance, stacked or hidden nameplates, restricted data and camera movement can expose them. Sounds can still play. The game continues while the screen is covered. Automated tests use simulated game events. Live client verification is pending.
 
 [Deutsche Anleitung](docs/Handbuch.md) · [English controls](docs/English.md) · [Test report](docs/Testbericht.md)
 
@@ -15,14 +15,16 @@ Arachnophobia Shield covers selected creatures with a dewdrop, a hare or a rune 
 
 Download the HTML file and open it locally to explore the German interface with the original icons and audio cues. The preview uses sample values and contains no spider images.
 
-![Simulated setup panel](preview/Setup.svg)
+[**View all five spider-free previews**](preview/gallery/README.md)
+
+[![Dewdrop, hare and rune masks on simulated nameplates](preview/gallery/01-masks.png)](preview/gallery/README.md)
 
 [Classic Fantasy](preview/News.svg) · [Modern Light](preview/Feedback.svg) · [High Contrast](preview/Contrast.svg)
 
 <!-- /repository-only -->
 ## Important technical limitation
 
-WoW Forever currently exposes no supported addon API to replace arbitrary creature models in the game world. Arachnophobia Shield uses the available nameplates, portraits and sound file controls. Even a defeated creature can be visible when the client removes its plate. A positive native setting does not establish a model swap. Reliable native replacement remains our long-term goal. We will keep checking official API changes and alternative approaches.
+WoW Forever currently exposes no supported addon API to replace arbitrary creature models in the game world. Arachnophobia Shield uses the available nameplates, portraits and sound file controls. Even a defeated creature can be visible when the client removes its plate. Stacked plates, distance and camera movement can expose creatures. The game continues while covered. A positive native setting does not establish a model swap. Reliable native replacement remains our long-term goal. We will keep checking official API changes and alternative approaches.
 
 ## Install
 
