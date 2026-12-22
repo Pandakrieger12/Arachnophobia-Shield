@@ -1,6 +1,6 @@
 # Arachnophobia Shield
 
-**World of Warcraft Forever 1.60.1 · Interface 16001 · Addon 1.0.0 · English and German**
+**World of Warcraft Forever 1.60.1 · Interface 16001 · Addon 1.1.0-beta.1 · Public beta · Six languages**
 
 Arachnophobia Shield covers selected creatures with a dewdrop, a hare or a rune attached to their nameplates. It can cover Blizzard portraits, mute selected sound files and place an opaque screen over the game on demand.
 
@@ -11,36 +11,52 @@ Arachnophobia Shield covers selected creatures with a dewdrop, a hare or a rune 
 <!-- repository-only -->
 ## Downloads
 
-[Installable ZIP](dist/ArachnophobiaShield-1.0.0-Forever.zip) · [SHA-256](dist/ArachnophobiaShield-1.0.0-Forever.zip.sha256) · [Offline preview](dist/Vorschau.html)
+[Installable ZIP](dist/ArachnophobiaShield-1.1.0-beta.1-Forever.zip) · [SHA-256](dist/ArachnophobiaShield-1.1.0-beta.1-Forever.zip.sha256) · [Offline preview](dist/Vorschau.html)
 
 Download the HTML file and open it locally to explore the German interface with the original icons and audio cues. The preview uses sample values and contains no spider images.
 
-![Simulated settings panel and three nameplate masks showing a dewdrop, a hare and a rune](preview/Vorschau.png)
+![Simulated setup panel](preview/Setup.svg)
+
+[Classic Fantasy](preview/News.svg) · [Modern Light](preview/Feedback.svg) · [High Contrast](preview/Contrast.svg)
 
 <!-- /repository-only -->
+## Important technical limitation
+
+WoW Forever currently exposes no supported addon API to replace arbitrary creature models in the game world. Arachnophobia Shield uses the available nameplates, portraits and sound file controls. Even a defeated creature can be visible when the client removes its plate. A positive native setting does not establish a model swap. Reliable native replacement remains our long-term goal. We will keep checking official API changes and alternative approaches.
+
 ## Install
 
-1. Exit WoW. Download the file named `ArachnophobiaShield-1.0.0-Forever.zip`. GitHub's automatic source archives include the whole development tree.
+1. Exit WoW. Download the file named `ArachnophobiaShield-1.1.0-beta.1-Forever.zip`. GitHub's automatic source archives include the whole development tree.
 2. Extract the installable ZIP into `World of Warcraft\_forever_\Interface\AddOns\`.
 3. Check that the TOC is at `AddOns\ArachnophobiaShield\ArachnophobiaShield_Forever.toc`, with exactly one addon folder.
 4. Enable **Arachnophobia Shield** on the Forever character screen. No additional addons are required.
 
 ## Set up before travelling
 
+The first-run guide offers visuals, audio, both or neither. Use **/ash setup** to revisit it. Only Save commits the draft. Existing installations retain their preferences and see the update history instead. **/ash news** reopens it. Turn off automatic announcements there.
+
+Use Appearance to preview four themes, set width, scale and font size, and switch between automatic language, English, German, Simplified Chinese, Hindi, Spanish and Arabic. Unknown locales use English. Complex text in panels uses pre-shaped graphics. Game-owned chat, tooltips and binding labels depend on the client's fonts.
+
 Open **/ash** in a familiar area. Check enemy nameplates and always-show settings under **Protection**. Those settings persist independently of the addon. The experimental native mode switch can only confirm its stored value. A model swap remains unverified.
 
 Bind **Arachnophobia Shield → Emergency cover** in Key Bindings. Test the shortcut, right-click the minimap button or type **/ash panic**. Press the key again, use the same command or click **Return to game** to dismiss. The cover requires a visible, functioning UI. It remains available when the normal filters are off.
 
-Calibrate mask size and vertical offset under **Visuals → Preview**. Try a temporary override on a familiar, harmless NPC. If seeing a creature could cause distress, ask a trusted person to check live coverage.
+Calibrate mask size and vertical offset under **Visual filter → Preview**. Try a temporary override on a familiar, harmless NPC. If seeing a creature could cause distress, ask a trusted person to check live coverage.
 
 | Feature | What to expect |
 | --- | --- |
 | Detection | 185 indexed NPC IDs plus public family IDs, optional name matching and individual overrides. Optional scorpids and user-specified mount auras. |
-| Visuals | Local masks, permanent or selective target, focus and pet portrait covers, center fallback and optional automatic full-world cover. |
+| Visuals | Local masks, permanent or selective target, focus and pet portrait covers, optional full-screen cover on matches or observed unanchored corpses. |
 | Sound | 73 identified files, 63 requested by default. File mutes affect all users of the same sound in the client. Optional tones use approximate events. |
 | Diagnostics | `/ash diag` shows token counts, mute requests, API status and optional event timings. |
 
-Use `/ash clear` to turn off the automatic full-world and center layers. Before removal, run `/ash off`, dismiss emergency cover, restore any game settings you changed and log out. Then remove the addon folder. Restart WoW if sounds stay muted.
+Automatic range uses every available native plate. A manual limit applies only to checked distances. No graphics setting is changed automatically. Masks follow the native scale and camera motion. Higher view distance cannot create a missing plate. No mask is drawn at a guessed player or screen position.
+
+Use `/ash clear` to disable both automatic full-screen options. Before removal, run `/ash off`, dismiss emergency cover, restore any game settings you changed and log out. Then remove the addon folder. Restart WoW if sounds stay muted.
+
+## Feedback
+
+Use **/ash feedback** to copy links for [GitHub Issues](https://github.com/Pandakrieger12/Arachnophobia-Shield/issues) or [CurseForge](https://www.curseforge.com/wow/addons/arachnophobia-shield). Suggestions, technical leads and bug reports are welcome. Local diagnostics require a click and never transmit automatically. Review before sharing.
 
 ## Development
 
@@ -78,6 +94,8 @@ Add exactly one English section to [CHANGELOG.md](CHANGELOG.md) using a level-tw
 | `1.1.0-alpha.1` | `v1.1.0-alpha.1` | Prerelease | alpha |
 | `1.1.0-beta.1` | `v1.1.0-beta.1` | Prerelease | beta |
 | `1.1.0` | `v1.1.0` | Latest stable | release |
+
+The first Phase 3 beta is staged on GitHub alone. Its tag is excluded from automatic deployment. Use manual `check`, then `existing` when ready to submit that published beta to CurseForge.
 
 Choose **one** trigger. Use the manual form described above or push a reviewed version tag, for example `git tag v1.1.0-beta.1` followed by `git push origin refs/tags/v1.1.0-beta.1` from a GitHub clone. In a checkout with multiple remotes, select the GitHub remote explicitly. Tag pushes publish immediately after successful checks.
 

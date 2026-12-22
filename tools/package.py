@@ -23,7 +23,8 @@ def manifest():
         raise ValueError("Check TOC module paths before packaging")
     paths = [TOC, ADDON / "Bindings.xml", *(ADDON / n for n in modules)]
     paths.extend(ADDON / "Media" / n for n in (
-        "Dew.tga", "Hare.tga", "Ward.tga", "Drop.ogg", "Bloom.ogg", "Rest.ogg"
+        "Dew.tga", "Hare.tga", "Ward.tga", "Text3.tga", "Text4.tga", "Text6.tga",
+        *(tone+level+".ogg" for tone in ("Drop","Bloom","Rest") for level in ("","1","2"))
     ))
     entries = {p.relative_to(ROOT).as_posix(): p for p in paths}
     for name in (

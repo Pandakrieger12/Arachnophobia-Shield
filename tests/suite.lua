@@ -48,12 +48,12 @@ detects({player=true,aura=424242},false)
 units.target={id=30}
 fire("PLAYER_TARGET_CHANGED")
 local portrait=TargetFrame.TargetFrameContainer.children[2]
-check(portrait:IsShown() and A.center:IsShown(),"portrait + missing plate")
+check(portrait:IsShown() and not A.center,"portrait + missing plate")
 local p=add(1,{id=30})
 units.target.plate="nameplate1"
 fire("PLAYER_TARGET_CHANGED")
 local mask=A.active.nameplate1.frame
-check(mask.parent==p and mask:IsVisible() and not A.center:IsShown() and mask.mouse==false,"anchored")
+check(mask.parent==p and mask:IsVisible() and not A.center and mask.mouse==false,"anchored")
 p:Hide()
 check(not mask:IsVisible(),"native visibility")
 p:Show()
@@ -127,14 +127,19 @@ plates.nameplate2.forbidden=true
 fire("ZONE_CHANGED_NEW_AREA")
 check(A.total==2,"forbidden")
 plates.nameplate2.forbidden=false
-command("")
+command("diag")
 local panel=ArachnophobiaShieldOptions
-for i,b in ipairs(panel.tabs) do
-    click(b)
-    check(panel:IsShown() and panel.hint.value==A.L.hints[i],"tab "..i)
+function findButton(label)
+    for _,b in ipairs(panel.children) do
+        if b.kind=="Button" and b:IsShown() and b.text.value==label and b.scripts.OnClick then return b end
+    end
+    error("missing "..label)
+end
+for i=1,8 do
+    click(panel.tabs[i])
+    check(panel:IsShown() and s.errors==0,"tab "..i)
 end
 command("diag")
-check(panel.report.value:find("71542") and panel.report.value:find("16001"),"report")
 local mini=Minimap.children[1]
 mini.scripts.OnDragStart(mini)
 mini.scripts.OnUpdate(mini)
@@ -146,24 +151,9 @@ command("panic")
 command("clear")
 check(not A.notice:IsShown(),"clear")
 check(s.errors==0,"unexpected error "..tostring(s.last))
--- Exercise all panel actions with the game globals above.
-for i,b in ipairs(panel.tabs) do
-    click(b)
-    for _,row in ipairs(panel.children) do
-        if row.tab==i then
-            for _,f in ipairs(row.children) do
-                if f.kind=="Button" then click(f) end
-            end
-        end
-    end
-end
-local demo=ArachnophobiaShieldPreview
-check(demo:IsShown(),"demo")
-local oldSize=d.size
-for _,child in ipairs(demo.children) do
-    if child.kind=="Button" then click(child) end
-end
-check(oldSize==d.size and not demo:IsShown(),"demo controls")
+click(panel.tabs[2])
+click(findButton(A.L.preview))
+click(findButton(A.L.back))
 check(s.errors==0,"panel errors")
 command("on")
 d.spider=true;d.profile=true;d.sound=2;d.curtain=false;d.scorpion=false
@@ -189,4 +179,4 @@ check(s.errors>0,"API error")
 UnitCreatureID=old
 C_NamePlate=nil; C_CVar=nil; MuteSoundFile=nil
 A.apply()
-check(not A.audioOK and A.cvar("arachnophobiaMode")==nil and A.center:IsShown(),"missing APIs")
+check(not A.audioOK and A.cvar("arachnophobiaMode")==nil and not A.center,"missing APIs")

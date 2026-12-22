@@ -14,8 +14,8 @@ def check(label,used,reference):
 api=set(re.findall(r'\b(?:C_\w+\.\w+|(?:Unit|Get|Play|Create|InCombat|Mute|Unmute|UpdateAddOn)[A-Z]\w*|issecretvalue|debugprofilestop)\b',src))
 api-={'GetUnit','GetWidth','GetHeight','GetCenter','GetEffectiveScale','CreateTexture','CreateFontString'}
 check('API symbols',api,fetch(ketho+'GlobalAPI.lua'))
-check('Events',set(re.findall(r'\b(?:ADDON|CVAR|PLAYER|UNIT|NAME_PLATE|ZONE|UPDATE)_[A-Z_]+\b',src)),fetch(ketho+'Events.lua'))
-check('CVars',set(re.findall(r'"(nameplateShow\w+|arachnophobiaMode)"',src)),fetch(ketho+'CVars.lua'))
+check('Events',set(re.findall(r'\b(?:ADDON|CVAR|PLAYER|UNIT|NAME_PLATE|ZONE|UPDATE|LOOT|DISPLAY|UI)_[A-Z_]+\b',src)),fetch(ketho+'Events.lua'))
+check('CVars',set(re.findall(r'"(nameplateShow\w+|nameplateMaxDistance|farclip|RAIDfarclip|cameraFov|cameraDistanceMaxZoomFactor|test_cameraOverShoulder|graphicsViewDistance|arachnophobiaMode)"',src)),fetch(ketho+'CVars.lua'))
 widgets=set(re.findall(r':([A-Z]\w*)\(',src))-{'GetUnit','AddLine','SetOwner'}
 check('Widget methods',widgets,fetch(ketho+'WidgetAPI.lua'))
 assert 'function NamePlateBaseMixin:GetUnit()' in fetch(blizz+'Blizzard_NamePlates/Blizzard_NamePlateBase.lua')

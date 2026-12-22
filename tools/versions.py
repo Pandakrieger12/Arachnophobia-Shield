@@ -42,7 +42,7 @@ def sync(version, root=ROOT):
     edits = {}
     for rel, prefix, count in [
         (TOC, r"^## Version: ", 1),
-        ("ArachnophobiaShield/Panel.lua", r'W O W   F O R E V E R     /     ', 1),
+        ("ArachnophobiaShield/Panel.lua", r'A.version="', 1),
         ("preview/index.html", r"WOW FOREVER　/　", 1),
         ("README.md", r"Interface 16001 · Addon ", 1),
         ("README.md", r"ArachnophobiaShield-(?=[^\s]*?-Forever\.zip)", 3),

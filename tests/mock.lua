@@ -14,7 +14,6 @@ function proto:CreateFontString() return CreateFrame("FontString",nil,self) end
 function proto:SetScript(e,fn) self.scripts[e]=fn end
 function proto:SetShown(v) self.visible=not not v end
 function proto:Show() self.visible=true end
-function proto:Hide() self.visible=false end
 function proto:IsShown() return self.visible end
 function proto:IsVisible() return self.visible and (not self.parent or self.parent:IsVisible()) end
 function proto:IsForbidden() return self.forbidden or false end
@@ -105,3 +104,16 @@ function check(value,msg)
 end
 checks=0
 function print(...) end
+STANDARD_TEXT_FONT="mock"
+function UnitIsUnit(a,b) return units[a]~=nil and units[a]==units[b] end
+function UnitHasLootInteraction(u) return units[u] and units[u].loot end
+function UnitDistanceSquared(u) return units[u].dist,units[u].checked end
+C_NamePlateManager={IsNamePlateUnitBehindCamera=function(u) return units[u].behind end}
+function GetCameraZoom() return 12 end
+function proto:SetAlpha(v) self.alpha=v end
+for method in string.gmatch([[SetTexCoord SetVertexColor SetFont SetShadowOffset SetMultiLine SetAutoFocus SetFontObject ClearFocus SetFocus HighlightText]],"%S+") do proto[method]=function() end end
+function proto:Hide()
+    local shown=self.visible
+    self.visible=false
+    if shown and self.scripts.OnHide then self.scripts.OnHide(self) end
+end

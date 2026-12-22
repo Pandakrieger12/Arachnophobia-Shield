@@ -14,7 +14,8 @@ on:
         default: test
         options: [test, check, publish, existing]
   push:
-    tags: ['v[0-9]*']
+    # Phase 3 pilot is GitHub-only until the explicit CurseForge backfill.
+    tags: ['v[0-9]*', '!v1.1.0-beta.1']
 
 permissions:
   contents: read

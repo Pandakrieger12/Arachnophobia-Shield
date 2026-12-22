@@ -12,6 +12,7 @@ main{max-width:680px;margin:auto}
 button{color:inherit;font:inherit;cursor:pointer;background:var(--field);border:0;padding:0;min-height:30px}
 button:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
 button:hover{filter:brightness(1.25)}
+ #views button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--mint)}
 button:disabled{opacity:.55;cursor:default}
 [hidden]{display:none!important}
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -70,12 +71,18 @@ nav{gap:2px;grid-template-columns:1fr 1.4fr .9fr 1.3fr 1.15fr}nav button{font-si
 </head>
 <body>
 <main>
+<section aria-label="Fenstervorschau" style="padding:18px 0">
+<h2>Arachnophobia Shield · Beta</h2>
+<p>Simulierte Fenster aus dem Lua-Test. Wähle eine Ansicht.</p>
+<div id="views" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+<img id="sceneView" style="display:block;width:100%" alt="Simuliertes Addon-Fenster">
+</section>
 <section class="gallery" aria-label="Motiv auswählen"></section>
-<p class="note">Wähle ein Motiv und teste die fünf Reiter. Diese Nachbildung verwendet die Originalgrafiken des Addons. Änderungen gelten nur in der Vorschau.</p>
+<p class="note">Interaktiver Auszug · Wähle ein Motiv und teste die Filter. Diese Nachbildung verwendet die Originalgrafiken des Addons. Änderungen gelten nur in der Vorschau.</p>
 <button hidden id="reopen">Menü öffnen · /ash</button>
 <section id="window" aria-label="Nachbildung der Addon-Einstellungen">
 <div id="settings">
-<header><img id="badge" alt=""><div><strong>Arachnophobia Shield</strong><small>WOW FOREVER　/　1.0.0</small></div><button id="close" aria-label="Menü schließen">X</button></header>
+<header><img id="badge" alt=""><div><strong>Arachnophobia Shield</strong><small>WOW FOREVER　/　1.1.0-beta.1</small></div><button id="close" aria-label="Menü schließen">X</button></header>
 <nav aria-label="Einstellungen"></nav>
 <div id="rows"></div>
 <p id="hint"></p>
@@ -101,9 +108,16 @@ const hints=[
 'Regeln für Bild und Klänge per /ash add 123, /ash ignore 123 oder /ash remove 123. Reittierzauber per /ash mount 123 umschalten.',
 'Beispieldaten der Vorschau. Messwerte und der Zustand des Clients sind erst in WoW verfügbar.'];
 let page=1, sound;
-const d={style:0,size:165,offset:0,portraits:true,permanent:false,fallback:true,curtain:false,enabled:true,enemy:false,always:true,native:false,minimap:true,pets:false,mode:1,appear:1,hit:2,death:3,cooldown:2,steps:true,ambient:false,spider:true,kin:true,scorpion:false,names:true,cautious:false,mounts:true,rule:0,profile:false};
+const d={style:0,size:165,offset:0,portraits:true,permanent:false,visual:true,audio:true,opacity:100,corpse:false,curtain:false,enabled:true,enemy:false,always:true,native:false,minimap:true,pets:false,mode:1,appear:1,hit:2,death:3,cooldown:2,steps:true,ambient:false,spider:true,kin:true,scorpion:false,names:true,cautious:false,mounts:true,rule:0,profile:false};
 function make(parent,tag,text){const item=document.createElement(tag);if(text!==undefined)item.textContent=text;parent.append(item);return item}
 function btn(parent,text,action){const b=make(parent,'button',text);b.onclick=action;return b}
+const views=["Setup.svg","News.svg","Feedback.svg","Contrast.svg"];
+['Einrichtung','Neuigkeiten','Feedback','Hoher Kontrast'].forEach((label,i)=>{
+ const b=btn($('#views'),label,()=>{ $('#sceneView').src=views[i]; $('#sceneView').alt='Simulation · '+label;
+ document.querySelectorAll('#views button').forEach((other,j)=>pressed(other,j===i)) });
+ b.style.cssText='padding:8px 12px;color:white;border-radius:4px';
+ if(!i)b.click();
+});
 function pressed(b,v){b.setAttribute('aria-pressed',String(v))}
 styles.forEach((s,i)=>{
  const b=btn($('.gallery'),'',()=>{d.style=i;draw()});b.className='pick';
@@ -136,11 +150,13 @@ function step(k,label,list,min,max,delta=1,audio=false,calibration=false){
  btn(r,'+',()=>change(1)).setAttribute('aria-label',label+' erhöhen');
 }
 function visualControls(cal){
+ step('opacity','Deckkraft (%)',null,30,100,5,false,cal);
  step('size','Maskenbreite',null,80,420,10,false,cal);
  step('offset','Höhenversatz',null,-160,160,5,false,cal);
 }
 function showCal(on){$('#settings').hidden=on;$('#calibration').hidden=!on;draw()}
 function draw(){
+ document.querySelectorAll('.mask').forEach(m=>m.style.opacity=d.opacity/100);
  const focus=document.activeElement, key=focus.getAttribute('aria-label');
  document.querySelectorAll('.pick').forEach((b,i)=>pressed(b,i===d.style));
  document.querySelectorAll('nav button').forEach((b,i)=>pressed(b,i===page));
@@ -151,14 +167,14 @@ function draw(){
   $('#scene .mask').style.top=26+(12-d.offset)/670*100+'%';
   visualControls(true);
  }else if(page===0){
-  toggle('enabled','Filter aktivieren');toggle('enemy','Spieloption · Gegnerplaketten');toggle('always','Spieloption · Plaketten immer zeigen');
+  toggle('enabled','Filter aktivieren');toggle('visual','Sichtschutz');toggle('audio','Tonfilter');toggle('enemy','Spieloption · Gegnerplaketten');toggle('always','Spieloption · Plaketten immer zeigen');
   toggle('native','Spieloption · Nativer Modus (ungeprüft)');toggle('minimap','Minimap-Schaltfläche');
   make(row('Notfallschutz'),'span','Nicht belegt');btn(row('Schutz testen'),'/ash panic',()=>{$('#cover').hidden=false;$('#cover button').focus()});
   toggle('pets','Spieloption · Gegnerbegleiter');
  }else if(page===1){
   step('style','Motiv',styles);visualControls(false);
   toggle('portraits','Porträts von Ziel, Fokus und Begleiter');
-  toggle('permanent','Diese Porträts durchgehend abdecken');toggle('fallback','Mittige Abdeckung bei fehlender Plakette');
+  toggle('permanent','Diese Porträts durchgehend abdecken');toggle('corpse','Vollschutz bei Leichen ohne Plakette');
   toggle('curtain','Spielwelt bei jedem Treffer abdecken');btn(row('Vorschau · normale Plakette'),'Öffnen',()=>showCal(true));
  }else if(page===2){
   step('mode','Tonmodus',['Original','Stummschalten','Sanfte Klänge','Individuell']);
@@ -172,7 +188,7 @@ function draw(){
  }else{
   toggle('profile','Ereigniszeiten messen');
   const r=row('Neu messen');btn(r,'Statistik löschen',null).disabled=btn(r,'Neu messen',null).disabled=true;
-  const n=d.enabled&&d.mode?(35*d.spider+23*d.kin+9*d.scorpion+(d.spider||d.kin?5*d.steps+Number(d.ambient):0)):0;
+  const n=d.enabled&&d.audio&&d.mode?(35*d.spider+23*d.kin+9*d.scorpion+(d.spider||d.kin?5*d.steps+Number(d.ambient):0)):0;
   const report=make($('#rows'),'div');report.id='report';
   make(report,'b','Beispiel · ohne Verbindung zum Spiel');
   for(const line of ['Client 1.60.1 · Interface 16001 · deDE','Treffer (Tokens) –   ·   Spitze –   ·   Masken erstellt –','Prüfungen –   ·   Gesperrt –   ·   Fehler –','Für Stummschaltung ausgewählt '+n+' / 73','Ereignisse –   ·   Mittel – ms   ·   Max – ms','Ziel-ID 30   ·   Regeln '+Number(d.rule!==0)+'   ·   Reittierzauber 0'])make(report,'div',line);

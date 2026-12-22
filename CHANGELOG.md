@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0-beta.1 — 2026-12-22
+
+Public test build for World of Warcraft Forever 1.60.1, Interface 16001.
+
+- Removed the screen-center fallback. Check native plate ownership, the personal plate and camera state before attaching a mask.
+- Recheck death, loot, GUID changes and despawns. Opt in to a full-screen cover for observed corpses without an anchor. Use `/ash clear` to turn automatic covers off.
+- Select independent visual and audio filters. Adjust opacity, optional distance cap and bundled cue levels.
+- Run `/ash setup` for guided setup. Choose from six languages and four themes. Open `/ash news` for history or `/ash feedback` for copyable links and a local report.
+- Preserve existing profiles. The obsolete center setting has no effect.
+
+### Test status
+
+Offline Lua and packaging tests only. A trusted tester should verify live camera behavior, corpse visibility, combat, typography and audio. No world models are replaced. Missing or stacked plates can expose creatures. Shared sound files can affect other units. The game continues under full-screen covers.
+
+Extract `ArachnophobiaShield-1.1.0-beta.1-Forever.zip` into `World of Warcraft\_forever_\Interface\AddOns\`. Back up custom audio before updating.
+
 ## 1.0.0 — 2026-12-21
 
 Initial release for World of Warcraft Forever 1.60.1 (Interface 16001).

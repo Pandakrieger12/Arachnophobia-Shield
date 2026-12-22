@@ -5,9 +5,9 @@ for category,ids in pairs(A.npcs) do
 end
 local families={[3]="spider",[20]="scorpion"}
 local words={
-    spider={"spider","tarantul","arachnid","spinn","vogelspinne","weberknecht","maexxna"},
+    spider={"spider","tarantul","arachnid","spinn","vogelspinne","weberknecht","maexxna","araña","arañ","tarántula","蜘蛛","蛛魔","मकड़ी","عنكبوت"},
     kin={"nerub","crypt fiend","gruftbestie","gruftscheusal","gruftschrecken","anub'rekhan"},
-    scorpion={"scorpid","scorpion","skorpid","skorpion"},
+    scorpion={"scorpid","scorpion","skorpid","skorpion","escórp","escorpión","蝎","عقرب","बिच्छू"},
 }
 local function keyword(value)
     if type(value)~="string" then return end
@@ -23,7 +23,8 @@ function A.detect(unit)
     local d,s=A.db,A.stats
     s.checks=s.checks+1
     if not A.read(UnitExists,unit) then return false,"empty" end
-    local player=A.read(UnitIsPlayer,unit)
+    local player,_,privatePlayer=A.read(UnitIsPlayer,unit)
+    if privatePlayer then return false,"unknown" end
     if player then
         if d.mounts and next(d.spells) and C_UnitAuras then
             for id in pairs(d.spells) do

@@ -8,18 +8,24 @@ The TOC in `ArachnophobiaShield/` determines load order. Lua files share a priva
 
 | Component | Responsibility |
 | --- | --- |
-| Locale.lua | English defaults, German strings and binding labels. Update both languages together. |
+| Locale.lua | Six aligned translations, bindings and version history. Regenerate Labels.lua and text atlases with tools/labels.py after editing. |
 | Data.lua | Generated category arrays. Edit docs/NPC.csv or docs/Sounds.csv and regenerate with tools/data.py. |
 | Settings.lua | Defaults, bounds, saved-state validation, guarded reads and explicit CVar toggles. |
 | Detection.lua | Player mount auras, identity restrictions, then NPC overrides, ID index, family and optional name matching. |
 | Audio.lua | Global file mute requests, recorded ownership and rate-limited event cues. |
-| Visual.lua | One reusable frame per native plate, portrait overlays, center mask, automatic cover and independent emergency layer. |
-| Panel.lua and Bindings.xml | Lazy settings UI, calibration, minimap, slash commands and unbound shortcuts. WoW loads the binding file separately. |
+| Visual.lua | One reusable frame per native plate, portrait overlays, optional full-screen covers and independent emergency layer. |
+| Panel.lua and Bindings.xml | Pooled settings UI, draft wizard, history, feedback, calibration, minimap, slash commands and unbound shortcuts. WoW loads the binding file separately. |
 | Core.lua | Event registration, active unit tokens, teardown and rescan across combat and zone changes. |
 
 The browser demonstration in `preview/` is a separate simulation. The offline version and release archives are in `dist/`. The `tests/` and `tools/` directories run outside WoW. The Lua suite exercises the actual addon modules through public-API mocks.
 
+Theme.lua paints both settings and safety screens. The text atlases use pre-shaped Arabic, Devanagari and Chinese labels. Keep their source strings in Locale.lua. Run `python tools/scenes.py` before rebuilding the offline preview.
+
 ## Invariants
+
+- Never place a world mask at a remembered coordinate, on the personal plate or at screen center. Keep corpse checks limited to current public identities. Manual distance limits apply only when the game reports a checked distance.
+- Keep visual and sound filtering independent. Do not send diagnostics or persist report text. Wizard edits use a draft until Save. Keep migration tests for existing profiles.
+
 
 - Use Lua 5.1 syntax and public Forever APIs. Respect forbidden frames, protected actions and secret values. Never compare, stringify or cache a secret. Keep CVars opt-in, read back changes and avoid writes during combat.
 - Masks are UI layers. The native CVar and conditional model coverage are separate questions. Do not claim complete protection or a verified 3D swap.

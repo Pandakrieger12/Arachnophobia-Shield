@@ -19,3 +19,7 @@ The [technical notes](docs/Technik.md) document the selection of individual IDs,
 ## Developer tools
 
 Lupa, Python, Pillow, NumPy, SoundFile, Node.js and the local auditing tools run outside WoW. Their executables and dependency trees are excluded from the repository and release archive. The review found no bundled external runtime code requiring a different license for the original Lua. Reassess rights before adding code, artwork, audio or database extracts from other projects.
+
+## Rendered labels
+
+The panel includes rasterized translations rendered with [Noto Sans Arabic](https://github.com/google/fonts/tree/main/ofl/notosansarabic), [Noto Sans Devanagari](https://github.com/google/fonts/tree/main/ofl/notosansdevanagari) and [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc). The build uses Pillow with libraqm. The fonts are available under the SIL Open Font License 1.1. No font files are distributed in this project.

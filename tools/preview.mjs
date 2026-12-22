@@ -30,4 +30,8 @@ for (const name of ['Drop','Bloom','Rest']) {
   const bytes=readFileSync(file('ArachnophobiaShield/Media/'+name+'.ogg'));
   html=html.replaceAll('"../ArachnophobiaShield/Media/'+name+'.ogg"', '"data:audio/ogg;base64,'+bytes.toString('base64')+'"');
 }
+for(const name of ["Setup","News","Feedback","Contrast"]) {
+  const svg=readFileSync(file("preview/"+name+".svg"));
+  html=html.replaceAll('"'+name+'.svg"', '"data:image/svg+xml;base64,'+svg.toString('base64')+'"');
+}
 writeFileSync(file('dist/Vorschau.html'),html);

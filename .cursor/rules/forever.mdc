@@ -8,5 +8,7 @@ Read AGENTS.md for load order and validation. Preserve Lua 5.1 compatibility.
 Use the private addon table passed through varargs. Bind only supported public
 Forever APIs and honor secret values and forbidden frames before inspecting them.
 Keep emergency cover independent of normal filters. Never include spider imagery
-in test examples. Update both locales for user-facing changes and run
-`python tests/run.py` from the repository root.
+in test examples. Update all six languages and regenerate shaped labels for user-facing changes and run
+`python tests/run.py` from the repository root. Never restore center fallback or infer corpse coordinates.
+Require a current non-player anchor. Preserve independent audio and visual modes,
+draft setup, explicit consent for reports, and per-version history. See AGENTS.md.

@@ -52,6 +52,7 @@ for r in csv.DictReader((root/'docs/Sounds.csv').open()):
 for path in addon.glob('Media/*'):
     raw=path.read_bytes()
     if path.suffix=='.ogg': assert raw.startswith(b'OggS') and b'vorbis' in raw
+    elif path.stem.startswith("Text"): assert raw[2]==2 and raw[12:17]==bytes([0,4,0,4,32])
     else: assert raw[2]==2 and raw[12:17]==bytes([0,1,0,1,32])
 print('TOC, bindings, media OK')
 
@@ -63,3 +64,25 @@ for attribute, filename, field in [('npcs','NPC.csv','NPC'), ('files','Sounds.cs
     actual = [(value, category) for category, group in g.A[attribute].items() for value in group.values()]
     assert len(records) == len(expected) == len(actual) and dict(actual) == expected, filename
 print('CSV and Lua category mappings OK')
+for locale, expected in [('deDE','de'),('enUS','en'),('zhCN','zh'),('zhTW','zh'),('hiIN','hi'),
+                         ('esES','es'),('esMX','es'),('arSA','ar'),('frFR','en')]:
+    vm=runtime(locale)
+    vm.globals().expected=expected
+    vm.execute((root/'tests/phase3.lua').read_text(), name='phase3')
+    print(locale, vm.globals().checks, "phase 3 checks")
+
+legacy=runtime("deDE")
+legacy.execute("""
+ArachnophobiaShieldDB={style=2,size=190,offset=-15,enabled=true,curtain=true,
+  fallback=true,sound=1,rules={[44]=false},spells={[123]=true},minimap=false}
+login()
+assert(A.db.schema==2 and A.db.setupDone and A.db.lastVersion==A.version)
+assert(A.db.style==2 and A.db.size==190 and A.db.offset==-15 and A.db.curtain)
+assert(A.db.rules[44]==false and A.db.spells[123] and not A.db.minimap)
+assert(not A.db.audio and A.db.visual and not next(muted) and not A.center)
+assert(ArachnophobiaShieldOptions:IsShown())
+""")
+after=runtime("deDE")
+after.globals().ArachnophobiaShieldDB=transfer(after,legacy.globals().A.db)
+after.execute("login(); assert(not ArachnophobiaShieldOptions and A.db.sound==1)")
+print("1.0 migration and one-time update OK")

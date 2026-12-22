@@ -58,3 +58,7 @@ for key,notes in [('Drop',[659,988]),('Bloom',[523,659,784]),('Rest',[784,523])]
         u=np.maximum(0,t-i*.11)
         y+=.13*np.sin(2*np.pi*f*u)*(1-np.exp(-150*u))*np.exp(-12*u)
     sf.write(media/(key+'.ogg'),y*np.minimum(1,(.6-t)*50),44100,subtype='VORBIS')
+    # PlaySoundFile has no per-clip gain. Encode two quieter SFX variants.
+    original,rate=sf.read(media/(key+'.ogg'))
+    for level,gain in ((1,.25),(2,.5)):
+        sf.write(media/(key+str(level)+'.ogg'),original*gain,rate,subtype='VORBIS')
