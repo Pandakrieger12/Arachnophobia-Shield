@@ -3,7 +3,7 @@ local bus=CreateFrame("Frame")
 local active,stats={},A.stats
 A.watch={"target","focus","mouseover","pet","softenemy","softinteract","player"}
 A.active,A.total=active,0
-local watched,removed={},{}
+local watched,removed,retries={},{},{}
 for _,u in ipairs(A.watch) do watched[u]=true end
 local function plateToken(u)
     return type(u)=="string" and u:match("^nameplate%d+$")
@@ -42,9 +42,10 @@ end
 local function safePlate(u)
     if removed[u] then return end
     local p=A.read(C_NamePlate and C_NamePlate.GetNamePlateForUnit,u)
-    if not p or A.read(getToken,p)~=u then return end
+    if not p or A.read(getToken,p)~=u then return nil,"pending" end
     local self,_,blocked=A.read(UnitIsUnit,u,"player")
-    if self or blocked or self==nil then return end
+    if self or blocked then return end
+    if self==nil then return nil,"pending" end
     if A.read(C_NamePlate and C_NamePlate.GetNamePlateForUnit,"player")==p then return end
     local behind,_,hidden=A.read(C_NamePlateManager and C_NamePlateManager.IsNamePlateUnitBehindCamera,u)
     if behind or hidden then return end
@@ -59,11 +60,21 @@ end
 -- mouseover. It stores no position, frame, name, or SavedVariables.
 local corpses,ring,cursor={},{},0
 local function remember(guid,source,id)
-    if not guid or corpses[guid] or source=="restricted" then return end
+    if not guid or corpses[guid] or source=="restricted" or source=="mount" then return end
     cursor=cursor%64+1
     if ring[cursor] then corpses[ring[cursor]]=nil end
     ring[cursor]=guid
-    corpses[guid]={source=source,id=id}
+    local d=A.db
+    corpses[guid]={source=source,id=id,names=d.names,rule=d.rules[id]}
+end
+-- Removal can precede both the public death signal and the corpse flag.
+-- Remember recognition separately from death. Losing a plate never proves death.
+local function isDead(u,guid)
+    local dead=A.read(UnitIsDead,u)
+    if dead or A.read(UnitIsCorpse,u) or A.read(UnitHasLootInteraction,u) then return true end
+    local entry=guid and corpses[guid]
+    if entry and entry.died and GetTime()-entry.died<1 then return true end
+    return dead
 end
 local scan
 local pending=false
@@ -79,7 +90,7 @@ local function schedule()
                 -- changed ownership, distances, or identity.
                 if row.dead and row.guid and row.frame and row.frame.unit==token
                     and A.db.range==0 and A.read(UnitExists,token)
-                    and A.read(UnitIsDead,token) and A.read(UnitGUID,token)==row.guid
+                    and isDead(token,row.guid) and A.read(UnitGUID,token)==row.guid
                     and safePlate(token)==row.plate then
                     schedule()
                 else
@@ -101,10 +112,13 @@ scan=function(u,announce,alias)
         match,source,id=A.detect(u)
     else source="empty" end
     local guid,dead
-    if source~="empty" and source~="restricted" and source~="player" then
+    if source~="empty" and source~="restricted" and source~="player" and source~="private" then
         guid=A.read(UnitGUID,u)
-        local state=A.read(UnitIsDead,u)
-        dead=state or (state==nil and A.read(UnitHasLootInteraction,u))
+        local state
+        if match or (guid and corpses[guid]) or (previous and previous.match) or alias then
+            state=isDead(u,guid)
+        end
+        dead=state
         local cached=dead and guid and corpses[guid]
         if cached and source=="unknown" and (not id or cached.id==id) then
             match,source,id=true,cached.source,cached.id
@@ -122,12 +136,18 @@ scan=function(u,announce,alias)
     if u=="target" or u=="focus" or u=="pet" then
         A.read(A.portrait,u,d.enabled and d.visual and d.portraits and (match or d.permanent))
     end
-    if not d.enabled or source=="empty" then return end
+    if not d.enabled then return end
+    if source=="empty" then
+        if previous and previous.match and plateToken(u) then
+            remember(previous.guid,previous.source,previous.id)
+        end
+        return "pending"
+    end
     local row=previous or {}
     row.match,row.source,row.id,row.frame,row.dead=match,source,id,nil,dead
     row.guid,row.plate=guid,nil
     active[u]=row
-    if not match then return end
+    if not match then return source=="unknown" and not id and "pending" or nil end
     A.total=A.total+1
     stats.peak=math.max(stats.peak,A.total)
     if dead then remember(guid,source,id); schedule() end
@@ -136,31 +156,87 @@ scan=function(u,announce,alias)
         C_Timer.After(.2,expireMouse)
     end
     if plateToken(u) then
+        local plate,reason
         if d.visual then
-            local plate=safePlate(u)
+            plate,reason=safePlate(u)
             if plate then row.plate=plate; row.frame=A.read(A.mask,plate,u,id) end
             if d.range>0 then schedule() end
         end
         if announce and source~="restricted" and not dead then A.cue("appear") end
+        return reason
     elseif d.visual and guid and dead then
         -- An alias may still have a live native plate after the death event.
         local p=A.read(C_NamePlate and C_NamePlate.GetNamePlateForUnit,u)
         local token=p and A.read(getToken,p)
-        if plateToken(token) and guid==A.read(UnitGUID,token) and safePlate(token)==p then
+        if plateToken(token) and safePlate(token)==p and guid==A.read(UnitGUID,token) then
             scan(token,false,row)
         end
     end
 end
 
-local function clear()
-    corpses,ring,cursor={},{},0
+-- One timer for the entire burst. Each pass reads the current plate and
+-- owner again. No frame reference survives removal or a fresh add event.
+local retryPending=false
+local function queueRetry()
+    if retryPending or not C_Timer or not next(retries) then return end
+    retryPending=true
+    C_Timer.After(.1,function()
+        retryPending=false
+        for token,item in pairs(retries) do
+            local guid=A.read(UnitExists,token) and A.read(UnitGUID,token)
+            if item.alias then
+                -- A held target can lose its plate before any flags arrive.
+                -- Never transfer that evidence to a different target.
+                if item.guid~=guid or not A.db.corpse or not A.db.visual then
+                    retries[token]=nil
+                elseif isDead(token,guid) then
+                    scan(token)
+                    retries[token]=nil
+                else
+                    item.left=item.left-1
+                    if item.left==0 then retries[token]=nil end
+                end
+            elseif removed[token] or (item.guid and guid and item.guid~=guid) then
+                if active[token] and active[token].guid==item.guid then release(token) end
+                retries[token]=nil
+            else
+                item.guid=item.guid or guid
+                item.left=item.left-1
+                if scan(token)~="pending" or item.left==0 then retries[token]=nil end
+            end
+        end
+        A.updateCover()
+        queueRetry()
+    end)
+end
+
+local function refreshAliases(guid,afterRemoval)
+    for _,token in ipairs(A.watch) do
+        if token~="player" and A.read(UnitExists,token) then
+            local row=active[token]
+            if not guid or (row and row.guid==guid) or A.read(UnitGUID,token)==guid then
+                scan(token)
+                local current=active[token]
+                if afterRemoval and A.db.visual and A.db.corpse and current and current.guid==guid
+                    and not current.dead and C_Timer then
+                    retries[token]={alias=true,guid=guid,left=5}
+                    queueRetry()
+                end
+            end
+        end
+    end
+end
+
+local function clear(keepEvidence)
+    retries={}
+    if not keepEvidence then corpses,ring,cursor={},{},0 end
     for u in pairs(active) do release(u) end
     for _,u in ipairs({"target","focus","pet"}) do A.read(A.portrait,u,false) end
     A.updateCover()
 end
 
-local function rescan(preserve)
-    if not preserve or not A.db.enabled then clear() end
+local function rescan(preserve,keepEvidence)
+    if not preserve or not A.db.enabled then clear(keepEvidence and A.db.enabled) end
     if not A.db.enabled then return end
     for _,u in ipairs(A.watch) do scan(u) end
     local list=A.read(C_NamePlate and C_NamePlate.GetNamePlates)
@@ -185,8 +261,17 @@ function A.apply(force)
     listen("UNIT_AURA",A.db.enabled and A.db.mounts and next(A.db.spells)~=nil)
     listen("UNIT_COMBAT",A.db.enabled and A.db.audio and A.db.sound>=3)
     listen("UNIT_DIED",A.db.enabled)
+    listen("PLAYER_TARGET_DIED",A.db.enabled)
+    listen("UNIT_LOOT",A.db.enabled)
     listen("UNIT_FLAGS",A.db.enabled)
-    rescan()
+    -- Invalidate earlier matches when opting out or changing a rule.
+    for _,entry in pairs(corpses) do
+        if entry.names~=A.db.names or entry.rule~=A.db.rules[entry.id] or A.db[entry.source]==false then
+            corpses,ring,cursor={},{},0
+            break
+        end
+    end
+    rescan(false,true)
     A.refreshPanel()
 end
 
@@ -241,11 +326,11 @@ local function event(key,u,arg)
     elseif key=="UPDATE_BINDINGS" then A.refreshPanel(); return end
     if key=="PLAYER_REGEN_ENABLED" or key=="PLAYER_ENTERING_WORLD" then A.startup() end
     if key=="NAME_PLATE_UNIT_ADDED" and plateToken(u) then
-        removed[u]=nil
+        removed[u],retries[u]=nil,nil
         local p=A.read(C_NamePlate and C_NamePlate.GetNamePlateForUnit,u)
         if p and A.read(getToken,p)==u then A.retire(p) end
     elseif key=="NAME_PLATE_UNIT_REMOVED" and plateToken(u) then
-        removed[u]=true
+        removed[u],retries[u]=true,nil
     end
     if not A.db.enabled then return end
     if key=="PLAYER_ENTERING_WORLD" or key=="ZONE_CHANGED_NEW_AREA" or
@@ -254,51 +339,60 @@ local function event(key,u,arg)
         return
     end
     if changed[key] then
-        scan(changed[key])
+        local token=changed[key]
+        local pendingAlias=retries[token]
+        scan(token)
+        if pendingAlias and (not active[token] or active[token].guid~=pendingAlias.guid) then
+            retries[token]=nil
+        end
         if key=="PLAYER_TARGET_CHANGED" and A.refreshTarget then A.refreshTarget() end
     elseif key=="NAME_PLATE_UNIT_ADDED" and plateToken(u) then
-        scan(u,true)
-        local row=active[u]
-        -- FrameXML can finish assigning the owner after the add event.
-        -- One retry, never a timer tied to a recycled token.
-        if C_Timer and A.db.visual and row and row.match and not row.frame then
-            local guid=row.guid
-            C_Timer.After(.05,function()
-                if active[u]==row and not row.frame and not removed[u]
-                    and (not guid or A.read(UnitGUID,u)==guid) then
-                    scan(u)
-                    A.updateCover()
-                end
-            end)
+        if scan(u,true)=="pending" and A.db.visual and C_Timer then
+            retries[u]={guid=A.active[u] and A.active[u].guid,left=5}
+            queueRetry()
         end
     elseif key=="NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED" and plateToken(u) then
         scan(u)
-    elseif key=="LOOT_OPENED" or key=="LOOT_CLOSED" then
+    elseif key=="PLAYER_TARGET_DIED" then
+        scan("target")
+    elseif key=="UNIT_LOOT" or key=="LOOT_OPENED" or key=="LOOT_CLOSED" then
+        refreshAliases(key=="UNIT_LOOT" and u or nil)
         for token,row in pairs(active) do
-            if row.match and (row.dead or A.read(UnitIsDead,token)) then scan(token) end
+            if plateToken(token) and row.match and (row.dead or isDead(token,row.guid)) then scan(token) end
         end
-    elseif key=="NAME_PLATE_UNIT_REMOVED" then
+    elseif key=="NAME_PLATE_UNIT_REMOVED" and plateToken(u) then
+        local row=active[u]
         release(u)
+        if row and row.match and row.guid and row.source~="mount" then
+            remember(row.guid,row.source,row.id)
+            refreshAliases(row.guid,true)
+        end
     elseif key=="UNIT_PET" and u=="player" then
         scan("pet")
     elseif key=="UNIT_DIED" then
-        if u and A.total>0 then
-            for token,r in pairs(active) do
-                if r.match and r.guid==u and not r.dead and A.read(UnitGUID,token)==u then
-                    r.dead=true
-                    remember(u,r.source,r.id)
-                    schedule()
-                    A.cue("death")
-                end
+        if not u then return end
+        local announce=false
+        for token,r in pairs(active) do
+            if r.match and r.guid==u and not r.dead and A.read(UnitExists,token) and A.read(UnitGUID,token)==u then
+                r.dead=true
+                remember(u,r.source,r.id)
+                announce=true
+                schedule()
             end
         end
-        A.updateCover()
-        return
+        if corpses[u] then
+            corpses[u].died=GetTime()
+            refreshAliases(u)
+        end
+        if announce then A.cue("death") end
     elseif key=="UNIT_FLAGS" or key=="UNIT_COMBAT" then
         local row=active[u]
-        if row and row.match and row.source~="restricted" then
+        if key=="UNIT_FLAGS" and row and not row.match and row.guid and corpses[row.guid] then
+            scan(u)
+            A.updateCover()
+        elseif row and row.match and row.source~="restricted" then
             if key=="UNIT_FLAGS" then
-                local dead=A.read(UnitIsDead,u)
+                local dead=isDead(u,row.guid)
                 if dead and not row.dead then A.cue("death") end
                 scan(u)
                 A.updateCover()

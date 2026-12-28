@@ -24,7 +24,7 @@ function A.detect(unit)
     s.checks=s.checks+1
     if not A.read(UnitExists,unit) then return false,"empty" end
     local player,_,privatePlayer=A.read(UnitIsPlayer,unit)
-    if privatePlayer then return false,"unknown" end
+    if privatePlayer then return false,"private" end
     if player then
         if d.mounts and next(d.spells) and C_UnitAuras then
             for id in pairs(d.spells) do

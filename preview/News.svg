@@ -8,7 +8,7 @@
 <rect x="86" y="12" width="310" height="32" fill="#1b130d"/>
 <text x="241.0" y="28.0" font-size="20" fill="#ffcc69">Arachnophobia Shield</text>
 <rect x="86" y="45" width="310" height="22" fill="#1b130d"/>
-<text x="241.0" y="56.0" font-size="14" fill="#fff0cf">WoW Forever   /   1.1.0-beta.1</text>
+<text x="241.0" y="56.0" font-size="14" fill="#fff0cf">WoW Forever   /   1.1.0-beta.2</text>
 <rect x="773" y="19" width="44" height="40" fill="#4c301a"/>
 <text x="795.0" y="39.0" font-size="15" fill="#fff0cf">X</text>
 <rect x="16" y="85" width="160" height="40" fill="#4c301a"/>
@@ -32,13 +32,13 @@
 <rect x="192" y="85" width="338" height="40" fill="#2b1f14"/>
 <text x="361.0" y="105.0" font-size="15" fill="#fff0cf">Verlauf</text>
 <rect x="534" y="85" width="286" height="40" fill="#4c301a"/>
-<text x="677.0" y="105.0" font-size="15" fill="#ffcc69">1.1.0-beta.1  /  2026-12-22</text>
+<text x="677.0" y="105.0" font-size="15" fill="#ffcc69">1.1.0-beta.2  /  2026-12-27</text>
 <rect x="192" y="130" width="628" height="40" fill="#2b1f14"/>
-<text x="506.0" y="150.0" font-size="15" fill="#fff0cf">Neu · Assistent, sechs Sprachen und vier Designs</text>
+<text x="506.0" y="150.0" font-size="15" fill="#fff0cf">Neu · Schutzrand und WoW-Forever-Design</text>
 <rect x="192" y="175" width="628" height="40" fill="#2b1f14"/>
-<text x="506.0" y="195.0" font-size="15" fill="#fff0cf">Verbessert · Getrennte Filter und Prüfung nach dem Plündern</text>
+<text x="506.0" y="195.0" font-size="15" fill="#fff0cf">Verzögerte Plaketten in Gruppen erneut prüfen</text>
 <rect x="192" y="220" width="628" height="40" fill="#2b1f14"/>
-<text x="506.0" y="240.0" font-size="15" fill="#fff0cf">Behoben · Falsche Maske in der Bildschirmmitte entfernt</text>
+<text x="506.0" y="240.0" font-size="15" fill="#fff0cf">Leichen nach Plakettenverlust und Beute erneut prüfen</text>
 <rect x="192" y="265" width="628" height="40" fill="#2b1f14"/>
 <text x="506.0" y="285.0" font-size="15" fill="#fff0cf">Kein 3D-Tausch. Ohne Plakette bleiben auch Leichen sichtbar.</text>
 <rect x="192" y="355" width="338" height="40" fill="#2b1f14"/>

@@ -13,7 +13,7 @@ The TOC in `ArachnophobiaShield/` determines load order. Lua files share a priva
 | Settings.lua | Defaults, bounds, saved-state validation, guarded reads and explicit CVar toggles. |
 | Detection.lua | Player mount auras, identity restrictions, then NPC overrides, ID index, family and optional name matching. |
 | Audio.lua | Global file mute requests, recorded ownership and rate-limited event cues. |
-| Visual.lua | One reusable frame per native plate, portrait overlays, optional full-screen covers and independent emergency layer. |
+| Visual.lua | Configurable UI-scale safety margin, one reusable frame per native plate, portrait overlays, optional full-screen covers and independent emergency layer. |
 | Panel.lua and Bindings.xml | Pooled settings UI, draft wizard, history, feedback, calibration, minimap, slash commands and unbound shortcuts. WoW loads the binding file separately. |
 | Core.lua | Event registration, active unit tokens, teardown and rescan across combat and zone changes. |
 
@@ -29,7 +29,7 @@ Theme.lua paints both settings and safety screens. The text atlases use pre-shap
 
 - Use Lua 5.1 syntax and public Forever APIs. Respect forbidden frames, protected actions and secret values. Never compare, stringify or cache a secret. Keep CVars opt-in, read back changes and avoid writes during combat.
 - Masks are UI layers. The native CVar and conditional model coverage are separate questions. Do not claim complete protection or a verified 3D swap.
-- Release old associations before recycling a plate token. Count tokens separately from unique NPCs. Do not introduce permanent frame polling for plate position. Mouseover expiry and minimap dragging are deliberately bounded.
+- Release old associations before recycling a plate token. Batch delayed ownership retries and revalidate the GUID. Plate removal alone is never death evidence. Count tokens separately from unique NPCs. Do not introduce permanent frame polling for plate position. Mouseover expiry and minimap dragging are deliberately bounded.
 - Keep emergency cover available independently of ordinary filters. Avoid accidental dismissal. Ensure all new demonstrations use neutral imagery.
 - Mute FileDataIDs, never SoundKitIDs. Release only entries recorded by the addon. Preserve the warning about other users of shared files.
 - Keep example credentials, custom recordings, SavedVariables and machine-local paths out of source, logs and archives.

@@ -1,6 +1,6 @@
 local name,A=...
 local L=A.L
-A.version="1.1.0-beta.1"
+A.version="1.1.0-beta.2"
 local panel,mini,autoOpened
 local pages={"protection","visual","audio","detect","design","diag","updates","feedback","setup"}
 local page,step,history=1,nil,1
@@ -9,7 +9,7 @@ local pool={}
 local move,build
 local options={
     style={"dew","hare","ward"},sound={"original","mute","cute","custom"},
-    theme={"classic","dark","light","contrast"},volume={"off","25%","50%","100%"},
+    theme={"classic","dark","light","contrast","forever"},volume={"off","25%","50%","100%"},
     language={"game",unpack(A.words.languageName)},
 }
 local tones={"off","drop","bloom","rest","own"}
@@ -39,6 +39,7 @@ local function cell(x,y,w,h,caption,click,fill,ink,size)
     b:EnableMouse(click~=nil)
     b:SetScript("OnClick",click)
     b.fill:SetColorTexture(unpack(fill or (click and theme.button or theme.card)))
+    A.trim(b,theme,click~=nil)
     b.text:SetWidth(w-8)
     A.paint(b,b.text,caption,ink or theme.text,size or font,w-10)
     b:Show()
@@ -83,6 +84,7 @@ end
 local function value(key,choices)
     local v=settings[key]
     if key=="range" and v==0 then return L.auto end
+    if key=="padding" then return v.."%" end
     if not choices then return tostring(v) end
     if choices==tones and settings.sound~=4 then
         v=settings.sound==3 and ({appear=1,hit=2,death=3})[key] or 0
@@ -136,12 +138,15 @@ end
 local function sample()
     visuals()
     local mid=x+(width-x-20)/2
-    cell(mid-45,366,90,7,"",nil,theme.accent)
-    local w=settings.size*.39
-    local top=373-settings.offset*.39
-    local b=cell(mid-w/2,top,w,w*.78,"",nil,A.themes[2].card)
+    selectRow(5,"padding",5)
+    local w,h,top=A.geometry(settings,settings.size)
+    local factor=math.min(.45,112/math.max(1,top),133/math.max(1,h-top))
+    local iconSize=settings.size*.73*factor
+    local y0=425-top*factor
+    local b=cell(mid-w*factor/2,y0,w*factor,h*factor,"",nil,A.themes[2].card)
     b:SetAlpha(settings.opacity/100)
-    icon(mid-w*.365,top+w*.025,w*.73,w*.73,A.styles[settings.style],settings.opacity/100)
+    icon(mid-iconSize/2,y0+(h*factor-iconSize)/2,iconSize,iconSize,A.styles[settings.style],settings.opacity/100)
+    cell(mid-45,418,90,7,"",nil,theme.accent)
 end
 local function audio()
     selectRow(1,"sound")
@@ -164,9 +169,9 @@ local function design()
         cell(left,top,w,40,L[options.theme[i]],function() changed("theme",i) end,t.bg,t.accent)
         cell(left,top,5,40,"",nil,t.accent)
     end
-    selectRow(6,"scale",5)
-    selectRow(7,"font")
-    selectRow(8,"width",30)
+    selectRow(7,"scale",5)
+    selectRow(8,"font")
+    selectRow(9,"width",30)
 end
 local function diagnostics()
     local s=A.stats
@@ -194,9 +199,16 @@ function A.report()
     local v,b=GetBuildInfo()
     local d,s=A.db,A.stats
     local lines={"ASH "..A.version.." / "..v.."."..b.." / "..GetLocale().." / "..A.lang}
-    for _,k in ipairs({"enabled","visual","audio","sound","size","offset","range","opacity","theme","spider","kin","scorpion"}) do
+    for _,k in ipairs({"enabled","visual","audio","sound","size","offset","padding","range","corpse","curtain","opacity","theme","spider","kin","scorpion"}) do
         lines[#lines+1]=k.."="..tostring(d[k])
     end
+    local shown,dead=0,0
+    for _,row in pairs(A.active) do
+        if row.frame and row.frame:IsVisible() then shown=shown+1 end
+        if row.match and row.dead then dead=dead+1 end
+    end
+    lines[#lines+1]="masksVisible="..shown.." deadTokens="..dead.." full="..tostring(A.notice:IsShown())
+    lines[#lines+1]="plateLimit="..(A.read(C_CVar and C_CVar.GetCVar,"nameplateMaxDistance") or "-").." zoom="..(A.read(GetCameraZoom) or "-")
     lines[#lines+1]="errors="..s.errors.." last="..(s.last or "-").." restricted="..s.restricted
     lines[#lines+1]="native="..(A.cvar("arachnophobiaMode") or "-").." plates="..(A.cvar("nameplateShowEnemies") or "-").." always="..(A.cvar("nameplateShowAll") or "-")
     lines[#lines+1]="MuteSoundFile="..tostring(A.audioOK).." C_NamePlate="..tostring(C_NamePlate~=nil).." UnitGUID="..type(UnitGUID)
@@ -338,9 +350,10 @@ local function main()
     elseif page==8 then feedback()
     elseif page==10 then sample() end
     if page==10 then
+        cell(x,570,width-x-210,40,L.helpRange,nil,theme.bg,theme.accent,13)
         cell(width-200,570,180,40,L.back,function() go(2) end)
     elseif page==2 then
-        cell(x,565,width-x-20,48,L.helpRange,nil,theme.bg,theme.accent)
+        selectRow(11,"padding",5)
     elseif page~=8 then
         cell(x,565,width-x-20,48,L.limit,nil,theme.bg,theme.accent)
     end
@@ -362,6 +375,7 @@ function A.refreshPanel()
     panel:SetSize(width,630)
     panel:SetScale(math.min(settings.scale/100,UIParent:GetWidth()/(width+20),UIParent:GetHeight()/650))
     panel.fill:SetColorTexture(unpack(theme.bg))
+    A.trim(panel,theme,true)
     cell(0,0,width,3,"",nil,theme.accent)
     icon(20,14,54,54,"Ward")
     cell(86,12,310,32,"Arachnophobia Shield",nil,theme.bg,theme.accent,font+5)

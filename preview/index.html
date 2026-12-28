@@ -51,7 +51,7 @@ output{width:124px;text-align:center;color:var(--gold)}
 #reopen{display:block;margin:auto}
 #calibration{text-align:center;background:#09111b;padding:12px 0}
 #scene{max-width:100%;width:420px;aspect-ratio:420/670;position:relative;margin:0 auto}
-#scene .bar{position:absolute;width:30.95238%;top:26%;left:50%;transform:translateX(-50%)}
+#scene .bar{position:absolute;z-index:1;width:30.95238%;top:26%;left:50%;transform:translateX(-50%)}
 #scene .mask{position:absolute;left:50%;transform:translateX(-50%)}
 #calibration .adjust{justify-content:center;margin:8px 0}
 #calibration output{width:190px}
@@ -82,7 +82,7 @@ nav{gap:2px;grid-template-columns:1fr 1.4fr .9fr 1.3fr 1.15fr}nav button{font-si
 <button hidden id="reopen">Menü öffnen · /ash</button>
 <section id="window" aria-label="Nachbildung der Addon-Einstellungen">
 <div id="settings">
-<header><img id="badge" alt=""><div><strong>Arachnophobia Shield</strong><small>WOW FOREVER　/　1.1.0-beta.1</small></div><button id="close" aria-label="Menü schließen">X</button></header>
+<header><img id="badge" alt=""><div><strong>Arachnophobia Shield</strong><small>WOW FOREVER　/　1.1.0-beta.2</small></div><button id="close" aria-label="Menü schließen">X</button></header>
 <nav aria-label="Einstellungen"></nav>
 <div id="rows"></div>
 <p id="hint"></p>
@@ -108,11 +108,11 @@ const hints=[
 'Regeln für Bild und Klänge per /ash add 123, /ash ignore 123 oder /ash remove 123. Reittierzauber per /ash mount 123 umschalten.',
 'Beispieldaten der Vorschau. Messwerte und der Zustand des Clients sind erst in WoW verfügbar.'];
 let page=1, sound;
-const d={style:0,size:165,offset:0,portraits:true,permanent:false,visual:true,audio:true,opacity:100,corpse:false,curtain:false,enabled:true,enemy:false,always:true,native:false,minimap:true,pets:false,mode:1,appear:1,hit:2,death:3,cooldown:2,steps:true,ambient:false,spider:true,kin:true,scorpion:false,names:true,cautious:false,mounts:true,rule:0,profile:false};
+const d={style:0,size:165,padding:20,offset:0,portraits:true,permanent:false,visual:true,audio:true,opacity:100,corpse:false,curtain:false,enabled:true,enemy:false,always:true,native:false,minimap:true,pets:false,mode:1,appear:1,hit:2,death:3,cooldown:2,steps:true,ambient:false,spider:true,kin:true,scorpion:false,names:true,cautious:false,mounts:true,rule:0,profile:false};
 function make(parent,tag,text){const item=document.createElement(tag);if(text!==undefined)item.textContent=text;parent.append(item);return item}
 function btn(parent,text,action){const b=make(parent,'button',text);b.onclick=action;return b}
-const views=["Setup.svg","News.svg","Feedback.svg","Contrast.svg"];
-['Einrichtung','Neuigkeiten','Feedback','Hoher Kontrast'].forEach((label,i)=>{
+const views=["Setup.svg","News.svg","Feedback.svg","Contrast.svg","Forever.svg"];
+['Einrichtung','Neuigkeiten','Feedback','Hoher Kontrast','WoW Forever'].forEach((label,i)=>{
  const b=btn($('#views'),label,()=>{ $('#sceneView').src=views[i]; $('#sceneView').alt='Simulation · '+label;
  document.querySelectorAll('#views button').forEach((other,j)=>pressed(other,j===i)) });
  b.style.cssText='padding:8px 12px;color:white;border-radius:4px';
@@ -152,6 +152,7 @@ function step(k,label,list,min,max,delta=1,audio=false,calibration=false){
 function visualControls(cal){
  step('opacity','Deckkraft (%)',null,30,100,5,false,cal);
  step('size','Maskenbreite',null,80,420,10,false,cal);
+ step('padding','Schutzrand je Seite (%)',null,0,50,5,false,cal);
  step('offset','Höhenversatz',null,-160,160,5,false,cal);
 }
 function showCal(on){$('#settings').hidden=on;$('#calibration').hidden=!on;draw()}
@@ -163,8 +164,13 @@ function draw(){
  for(const img of document.querySelectorAll('#window img'))img.src=files[d.style];
  $('#rows').replaceChildren();$('#sliders').replaceChildren();$('#hint').textContent=hints[page];
  if(!$('#calibration').hidden){
-  $('#scene .mask').style.width=d.size/420*100+'%';
-  $('#scene .mask').style.top=26+(12-d.offset)/670*100+'%';
+  const pad=d.padding*d.size/100, w=d.size+2*pad, h=.78*d.size+2*pad;
+  const factor=Math.min(1,420/w,174/Math.max(1,pad+d.offset),478/Math.max(1,h-pad-d.offset));
+  const mask=$('#scene .mask');
+  mask.style.width=w*factor/420*100+'%';
+  mask.style.aspectRatio=w+'/'+h;
+  mask.querySelector('img').style.width=73*d.size/w+'%';
+  mask.style.top=26+(12-factor*(pad+d.offset))/670*100+'%';
   visualControls(true);
  }else if(page===0){
   toggle('enabled','Filter aktivieren');toggle('visual','Sichtschutz');toggle('audio','Tonfilter');toggle('enemy','Spieloption · Gegnerplaketten');toggle('always','Spieloption · Plaketten immer zeigen');

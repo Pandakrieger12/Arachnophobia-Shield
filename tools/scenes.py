@@ -42,6 +42,9 @@ def scene(title,theme,command):
         w,h=b.width,b.height
         assert x>=0 and y>=0 and x+w<=840 and y+h<=630
         body.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{color(b.fill.color)}"/>')
+        if b.rim and b.rim[1].visible:
+            body.append(f'<path d="M{x} {y+h}V{y}H{x+w}" stroke="#d1a357" stroke-width="2" fill="none"/>')
+            body.append(f'<path d="M{x} {y+h}H{x+w}V{y}" stroke="#6b4721" stroke-width="2" fill="none"/>')
         if b.image and b.image.visible:
             file=b.image.file.split('\\')[-1].replace('.tga','.png')
             png=base64.b64encode((preview/file).read_bytes()).decode()
@@ -52,5 +55,5 @@ def scene(title,theme,command):
     (preview/f'{title}.svg').write_text('\n'.join(body)+'\n',encoding='utf-8')
 
 
-for name,theme,cmd in [('Setup',2,'setup'),('News',1,'news'),('Feedback',3,'feedback'),('Contrast',4,'')]:
+for name,theme,cmd in [('Setup',2,'setup'),('News',1,'news'),('Feedback',3,'feedback'),('Contrast',4,''),('Forever',5,'')]:
     scene(name,theme,cmd)

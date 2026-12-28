@@ -72,8 +72,14 @@ function A.panic()
     veil:SetShown(A.db.panic)
 end
 
--- Cache one mouse-transparent child per native plate. Inherit native motion,
--- visibility and distance scale, without changing its size, anchors or hitbox.
+-- Keep the icon centred on the original mask. Expand the opaque area on
+-- every side so a safety margin never moves the icon toward the player.
+function A.geometry(d,w)
+    local pad=w*d.padding/100
+    return w+2*pad,w*.78+2*pad,d.offset+pad
+end
+
+-- Cache one mouse-transparent child per native plate. Never resize its hitbox.
 function A.retire(plate)
     local f=masks[plate]
     if f and f.unit then
@@ -98,9 +104,14 @@ function A.mask(plate,unit,id,settings)
     local class=unit and A.read(UnitClassification,unit)
     local boss=class=="worldboss" or id==15952 or id==15956 or id==14510
     local w=d.size*(boss and 1.65 or (class=="elite" and 1.22 or 1))
-    f:SetSize(w,w*.78)
+    local width,height,top=A.geometry(d,w)
+    if f.SetIgnoreParentScale then
+        f:SetIgnoreParentScale(d.padding>0)
+        f:SetScale(d.padding>0 and UIParent:GetEffectiveScale() or 1)
+    end
+    f:SetSize(width,height)
     f:ClearAllPoints()
-    f:SetPoint("TOP",plate,"BOTTOM",0,d.offset)
+    f:SetPoint("TOP",plate,"BOTTOM",0,top)
     f.icon:SetSize(w*.73,w*.73)
     f:SetAlpha(d.opacity/100)
     A.style(f,d)
@@ -136,9 +147,9 @@ function A.updateCover()
     local full=d.enabled and d.visual and d.curtain and A.total>0
     -- Only a deliberately enabled full-screen layer may cover a lost anchor.
     if d.enabled and d.visual and d.corpse and not full then
-        for _,unit in ipairs(A.watch) do
-            local row=A.active[unit]
-            if row and row.match and row.dead and row.guid and A.read(UnitGUID,unit)==row.guid then
+        for unit,row in pairs(A.active) do
+            if row.match and row.dead and row.guid and A.read(UnitExists,unit)
+                and A.read(UnitGUID,unit)==row.guid then
                 local plate=A.read(C_NamePlate and C_NamePlate.GetNamePlateForUnit,unit)
                 local mask=plate and masks[plate]
                 local owner=mask and mask.unit and A.active[mask.unit]

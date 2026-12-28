@@ -117,3 +117,8 @@ function proto:Hide()
     self.visible=false
     if shown and self.scripts.OnHide then self.scripts.OnHide(self) end
 end
+
+function proto:SetHeight(h) self.height=h end
+function proto:SetIgnoreParentScale(v) self.ignoreScale=v end
+function proto:SetScale(v) self.scale=v end
+function UnitIsCorpse(u) return units[u].corpse end

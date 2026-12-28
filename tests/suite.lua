@@ -70,13 +70,14 @@ add(1,{id=15952})
 check(A.active.nameplate1.frame==mask and mask.width>d.size,"boss and reuse")
 d.offset=15;d.style=2;d.curtain=true
 A.apply()
-check(mask.anchor[5]==15 and mask.icon.file:find("Hare") and A.notice:IsShown(),"visual prefs")
+check(mask.anchor[5]==15+mask.width*d.padding/(100+2*d.padding) and mask.icon.file:find("Hare") and A.notice:IsShown(),"visual prefs")
 remove(1)
 check(not A.notice:IsShown(),"curtain release")
 units.mouseover={fid=3}
 fire("UPDATE_MOUSEOVER_UNIT")
 units.mouseover=nil
-table.remove(timers,1)()
+local queued=timers; timers={}
+for _,fn in ipairs(queued) do fn() end
 check(not A.notice:IsShown(),"mouse out")
 d.sound=3
 A.apply()

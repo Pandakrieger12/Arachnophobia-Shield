@@ -4,13 +4,13 @@ A.stats = {checks=0, restricted=0, errors=0, masks=0, peak=0, events=0, ms=0, wo
 A.styles = {"Dew","Hare","Ward"}
 A.tones = {"Drop","Bloom","Rest"}
 A.defaults = {
-    enabled=true, style=1, size=165, offset=0, portraits=true, permanent=false,
+    enabled=true, style=1, padding=20, size=165, offset=0, portraits=true, permanent=false,
     visual=true, corpse=false, audio=true, opacity=100, volume=3, language=1, theme=2, scale=100, font=15, width=840, range=0, news=true,
     curtain=false, cautious=false, panic=false, minimap=true, angle=205,
     spider=true, kin=true, scorpion=false, names=true, mounts=true, steps=true, ambient=false,
     sound=2, appear=1, hit=2, death=3, cooldown=2, profile=false,
 }
-A.bounds = {language={1,7},theme={1,4},scale={70,140},font={13,18},width={810,1050},
+A.bounds = {language={1,7},theme={1,5},padding={0,50},scale={70,140},font={13,18},width={810,1050},
     opacity={30,100},volume={0,3},range={0,200},style={1,3}, size={80,420}, offset={-160,160}, angle={0,359}, sound={1,4},
     appear={0,4}, hit={0,4}, death={0,4}, cooldown={1,10}}
 function A.count(t)

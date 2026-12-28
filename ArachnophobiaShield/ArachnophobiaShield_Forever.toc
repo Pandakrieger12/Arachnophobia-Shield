@@ -2,7 +2,7 @@
 ## Title: Arachnophobia Shield
 ## Notes: Nameplate masks, portrait protection and selective audio for WoW Forever. /ash
 ## Notes-deDE: Sichtschutz, Porträtfilter und selektive Tonfilter für WoW Forever. /ash
-## Version: 1.1.0-beta.1
+## Version: 1.1.0-beta.2
 ## SavedVariables: ArachnophobiaShieldDB
 ## IconTexture: Interface\AddOns\ArachnophobiaShield\Media\Ward.tga
 

@@ -71,6 +71,11 @@ A.words={
     game={"Auto · Game language", "Auto · Spielsprache", "自动 · 游戏语言", "स्वतः · खेल की भाषा", "Auto · Idioma del juego", "تلقائي · لغة اللعبة"},
     client={"Game language", "Spielsprache", "游戏语言", "खेल की भाषा", "Idioma del juego", "لغة اللعبة"},
     theme={"Theme", "Design", "主题", "थीम", "Tema", "السمة"},
+    forever={"WoW Forever","WoW Forever","魔兽永恒","वॉव फ़ॉरेवर","WoW Forever","واو فوريفر"},
+    padding={"Safety margin per side","Schutzrand je Seite","每侧保护边距","हर ओर सुरक्षा सीमा","Margen por lado","هامش لكل جانب"},
+    newMargin={"New · Safety margin and WoW Forever theme","Neu · Schutzrand und WoW-Forever-Design","新增 · 安全边距和魔兽永恒主题","नया · सुरक्षा सीमा और वॉव फ़ॉरेवर थीम","Nuevo · Margen de seguridad y tema WoW Forever","جديد · هامش حماية ومظهر واو فوريفر"},
+    latePlates={"Retry delayed nameplates in groups","Verzögerte Plaketten in Gruppen erneut prüfen","分批重试延迟的姓名板","देर से आई पट्टियाँ समूह में फिर जाँचें","Revisión en grupo de placas tardías","إعادة فحص لوحات الأسماء المتأخرة معًا"},
+    lootFix={"Recheck corpses after plate loss and looting","Leichen nach Plakettenverlust und Beute erneut prüfen","姓名板消失或拾取后重新检查尸体","पट्टी हटने और लूट के बाद शव फिर जाँचें","Revisar cadáveres al perder la placa y al saquear","فحص الجثث بعد اختفاء اللوحة وجمع الغنائم"},
     classic={"Classic Fantasy", "Klassische Fantasy", "经典奇幻", "क्लासिक फ़ैंटेसी", "Fantasía clásica", "خيال كلاسيكي"},
     dark={"Modern Dark", "Modern dunkel", "现代暗色", "आधुनिक गहरा", "Moderno oscuro", "داكن حديث"},
     light={"Modern Light", "Modern hell", "现代亮色", "आधुनिक हल्का", "Moderno claro", "فاتح حديث"},
@@ -124,7 +129,8 @@ A.words={
 }
 A.L={}
 A.history={
-    {date="2026-12-22",keys={"new","improved","fixed","limit"}},
+    {date="2026-12-27",keys={"newMargin","latePlates","lootFix","limit"}},
+    {version="1.1.0-beta.1",date="2026-12-22",keys={"new","improved","fixed","limit"}},
     {version="1.0.0",date="2026-12-21",keys={"initial","limit"}},
 }
 function A.translate(choice)

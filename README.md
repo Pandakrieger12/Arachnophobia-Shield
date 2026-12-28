@@ -2,7 +2,7 @@
 
 > **Beta · Partial protection only.** This addon is still in development. WoW Forever limits what addons can hide. Spiders, including defeated ones, may remain visible and sounds may still play. Live client verification is pending.
 
-**World of Warcraft Forever 1.60.1 · Interface 16001 · Addon 1.1.0-beta.1 · Public beta · Six languages**
+**World of Warcraft Forever 1.60.1 · Interface 16001 · Addon 1.1.0-beta.2 · Test build · Six languages**
 
 Arachnophobia Shield covers selected creatures with a dewdrop, a hare or a rune attached to their nameplates. It can cover Blizzard portraits, mute selected sound files and place an opaque screen over the game on demand.
 
@@ -11,7 +11,7 @@ Arachnophobia Shield covers selected creatures with a dewdrop, a hare or a rune 
 <!-- repository-only -->
 ## Downloads
 
-[Installable ZIP](dist/ArachnophobiaShield-1.1.0-beta.1-Forever.zip) · [SHA-256](dist/ArachnophobiaShield-1.1.0-beta.1-Forever.zip.sha256) · [Offline preview](dist/Vorschau.html)
+[Installable ZIP](dist/ArachnophobiaShield-1.1.0-beta.2-Forever.zip) · [SHA-256](dist/ArachnophobiaShield-1.1.0-beta.2-Forever.zip.sha256) · [Offline preview](dist/Vorschau.html)
 
 Download the HTML file and open it locally to explore the German interface with the original icons and audio cues. The preview uses sample values and contains no spider images.
 
@@ -19,7 +19,7 @@ Download the HTML file and open it locally to explore the German interface with 
 
 [![Dewdrop, hare and rune masks on simulated nameplates](preview/gallery/01-masks.png)](preview/gallery/README.md)
 
-[Classic Fantasy](preview/News.svg) · [Modern Light](preview/Feedback.svg) · [High Contrast](preview/Contrast.svg)
+[WoW Forever](preview/Forever.svg) · [Classic Fantasy](preview/News.svg) · [Modern Light](preview/Feedback.svg) · [High Contrast](preview/Contrast.svg)
 
 <!-- /repository-only -->
 ## Important technical limitation
@@ -28,7 +28,7 @@ WoW Forever currently exposes no supported addon API to replace arbitrary creatu
 
 ## Install
 
-1. Exit WoW. Download the file named `ArachnophobiaShield-1.1.0-beta.1-Forever.zip`. GitHub's automatic source archives include the whole development tree.
+1. Exit WoW. Download the file named `ArachnophobiaShield-1.1.0-beta.2-Forever.zip`. GitHub's automatic source archives include the whole development tree.
 2. Extract the installable ZIP into `World of Warcraft\_forever_\Interface\AddOns\`.
 3. Check that the TOC is at `AddOns\ArachnophobiaShield\ArachnophobiaShield_Forever.toc`, with exactly one addon folder.
 4. Enable **Arachnophobia Shield** on the Forever character screen. No additional addons are required.
@@ -37,7 +37,7 @@ WoW Forever currently exposes no supported addon API to replace arbitrary creatu
 
 The first-run guide offers visuals, audio, both or neither. Use **/ash setup** to revisit it. Only Save commits the draft. Existing installations retain their preferences and see the update history instead. **/ash news** reopens it. Turn off automatic announcements there.
 
-Use Appearance to preview four themes, set width, scale and font size, and switch between automatic language, English, German, Simplified Chinese, Hindi, Spanish and Arabic. Unknown locales use English. Complex text in panels uses pre-shaped graphics. Game-owned chat, tooltips and binding labels depend on the client's fonts.
+Use Appearance to preview five themes including WoW Forever, set width, scale and font size, and switch between automatic language, English, German, Simplified Chinese, Hindi, Spanish and Arabic. Unknown locales use English. Complex text in panels uses pre-shaped graphics. Game-owned chat, tooltips and binding labels depend on the client's fonts.
 
 Open **/ash** in a familiar area. Check enemy nameplates and always-show settings under **Protection**. Those settings persist independently of the addon. The experimental native mode switch can only confirm its stored value. A model swap remains unverified.
 
@@ -52,7 +52,7 @@ Calibrate mask size and vertical offset under **Visual filter → Preview**. Try
 | Sound | 73 identified files, 63 requested by default. File mutes affect all users of the same sound in the client. Optional tones use approximate events. |
 | Diagnostics | `/ash diag` shows token counts, mute requests, API status and optional event timings. |
 
-Automatic range uses every available native plate. A manual limit applies only to checked distances. No graphics setting is changed automatically. Masks follow the native scale and camera motion. Higher view distance cannot create a missing plate. No mask is drawn at a guessed player or screen position.
+Automatic range uses every available native plate. A manual limit applies only to checked distances. No graphics setting is changed automatically. Masks follow plate movement. A safety margin of 20% per side is enabled by default. It keeps the mask at UI scale when plates shrink. Set the margin to zero to restore native scaling. Higher view distance cannot create a missing plate. No mask is drawn at a guessed player or screen position.
 
 Use `/ash clear` to disable both automatic full-screen options. Before removal, run `/ash off`, dismiss emergency cover, restore any game settings you changed and log out. Then remove the addon folder. Restart WoW if sounds stay muted.
 
@@ -97,9 +97,9 @@ Add exactly one English section to [CHANGELOG.md](CHANGELOG.md) using a level-tw
 | `1.1.0-beta.1` | `v1.1.0-beta.1` | Prerelease | beta |
 | `1.1.0` | `v1.1.0` | Latest stable | release |
 
-The first Phase 3 beta is staged on GitHub alone. Its tag is excluded from automatic deployment. Use manual `check`, then `existing` when ready to submit that published beta to CurseForge.
+The first Phase 3 beta was published separately to GitHub and CurseForge. Only its tag, `v1.1.0-beta.1`, is excluded from automatic deployment. Subsequent beta tags trigger the normal workflow.
 
-Choose **one** trigger. Use the manual form described above or push a reviewed version tag, for example `git tag v1.1.0-beta.1` followed by `git push origin refs/tags/v1.1.0-beta.1` from a GitHub clone. In a checkout with multiple remotes, select the GitHub remote explicitly. Tag pushes publish immediately after successful checks.
+Choose **one** trigger. Use the manual form described above or push a reviewed version tag, for example `git tag v1.1.0-beta.2` followed by `git push origin refs/tags/v1.1.0-beta.2` from a GitHub clone. In a checkout with multiple remotes, select the GitHub remote explicitly. Tag pushes publish immediately after successful checks.
 
 | Manual mode | Effect |
 | --- | --- |
@@ -111,7 +111,7 @@ Choose **one** trigger. Use the manual form described above or push a reviewed v
 For a new version, the workflow synchronizes the TOC, in-game panel, README and preview in the runner workspace. It regenerates the data and checks for drift, runs the Lua and deployment suites, tests the extracted package and verifies local documentation links. It never pushes generated changes back to main. To keep the source snapshot and preview current, run the following from the root before tagging, then review and commit the relevant files. Use the [development setup](CONTRIBUTING.md) and substitute the intended version.
 
 ```sh
-python tools/versions.py 1.1.0-beta.1
+python tools/versions.py 1.1.0-beta.2
 node tools/preview.mjs
 python -m unittest discover -s tests -p 'test_*.py'
 python tests/run.py

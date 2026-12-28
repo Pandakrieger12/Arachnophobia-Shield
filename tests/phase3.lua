@@ -56,15 +56,17 @@ fire("PLAYER_TARGET_CHANGED")
 press("report")
 check(panel.edit.value:find("71542") and not panel.edit.value:find("Sensitive") and not panel.edit.value:find("SecretID"),"consent")
 click(panel.tabs[5])
-for i=1,4 do click(button(A.L[({"classic","dark","light","contrast"})[i]])); check(d.theme==i,"theme") end
+for i=1,5 do click(button(A.L[({"classic","dark","light","contrast","forever"})[i]])); check(d.theme==i,"theme") end
 for i=1,7 do click(button("+")); check(contains(A.L.theme),"switch live") end
 command("")
 d.lastVersion="0.9"
 combat=true;fire("PLAYER_ENTERING_WORLD")
 check(not panel:IsShown(),"update deferred")
 combat=false;fire("PLAYER_REGEN_ENABLED")
-check(panel:IsShown() and contains(A.L.new),"new version")
+check(panel:IsShown() and contains(A.L.newMargin),"new version")
 click(button(A.version.."  /  "..A.history[1].date))
+check(contains(A.L.new),"beta 1 history")
+click(button(A.history[2].version.."  /  "..A.history[2].date))
 check(contains(A.L.initial),"history")
 command("")
 fire("PLAYER_ENTERING_WORLD")
@@ -180,3 +182,100 @@ check(A.stats.masks==allocated and A.stats.errors==0,"stable corpse pool")
 fire("PLAYER_LEAVING_WORLD")
 tick()
 check(not next(A.active) and not next(timers),"no timer after leaving")
+
+-- Reproduce out-of-order events from the first beta using harmless units.
+units,plates={},{}
+d.corpse=true
+d.padding=20
+A.apply()
+add(1,{id=30,guid="First",dead=false})
+local padded=A.active.nameplate1.frame
+check(padded.width==231 and padded.anchor[5]==33 and padded.ignoreScale,"fixed scale margin")
+check(padded.height==165*.78+66 and padded.icon.width==165*.73,"unchanged icon size")
+d.padding=0; A.apply()
+check(padded.width==165 and not padded.ignoreScale and padded.anchor[5]==0,"legacy dimensions")
+d.padding=20; A.apply()
+units.target=units.nameplate1
+fire("PLAYER_TARGET_CHANGED")
+remove(1)
+check(not padded:IsShown() and not A.notice:IsShown(),"lost plate alone is not death")
+units.target.id=nil
+fire("UNIT_DIED","First")
+check(A.notice:IsShown() and A.active.target.dead,"removal before death signal")
+units.target.corpse=true
+now=now+3;tick()
+check(A.notice:IsShown(),"corpse even when dead flag false")
+d.padding=25;A.apply()
+check(A.notice:IsShown(),"visual edit keeps evidence")
+check(A.report():find("deadTokens=1") and not A.report():find("First"),"counts only")
+units.target=nil;fire("PLAYER_TARGET_CHANGED")
+check(not A.notice:IsShown(),"alias gone")
+units.mouseover={dead=false,guid="First",loot=true}
+fire("UPDATE_MOUSEOVER_UNIT")
+check(A.notice:IsShown(),"delayed lootable mouseover")
+units.mouseover.loot=false; units.mouseover.corpse=true
+fire("UNIT_LOOT","First",false)
+check(A.notice:IsShown(),"loot loss does not remove a corpse")
+units.mouseover={id=22,guid="Second",corpse=true}
+tick()
+check(not A.notice:IsShown(),"no inheritance")
+units.mouseover=nil
+add(1,{id=30,guid="Third",dead=false})
+remove(1)
+units.target={guid="Third",dead=false}
+fire("PLAYER_TARGET_CHANGED")
+units.target.corpse=true
+fire("UNIT_FLAGS","target")
+check(A.notice:IsShown(),"late corpse flag after lost plate and missing ID")
+d.rules[30]=false;A.apply()
+check(not A.notice:IsShown(),"ignore rule invalidates cache")
+d.rules[30]=nil
+units.target={id=30,guid="Fourth",dead=false}
+fire("PLAYER_TARGET_CHANGED")
+units.target.dead=true
+fire("PLAYER_TARGET_DIED")
+check(A.notice:IsShown(),"target death without flags")
+units.target=nil;fire("PLAYER_TARGET_CHANGED")
+add(1,{id=30,guid="NoEvent",dead=false})
+units.target=units.nameplate1
+fire("PLAYER_TARGET_CHANGED")
+remove(1)
+units.target.dead=true
+tick()
+check(A.notice:IsShown(),"silent flag after plate loss")
+units.target=nil;fire("PLAYER_TARGET_CHANGED")
+add(1,{id=30,guid="EmptyFirst"})
+units.nameplate1=nil
+fire("UNIT_NAME_UPDATE","nameplate1")
+remove(1)
+units.mouseover={guid="EmptyFirst",corpse=true}
+fire("UPDATE_MOUSEOVER_UNIT")
+check(A.notice:IsShown(),"empty token before removal")
+units.mouseover=nil
+fire("PLAYER_LEAVING_WORLD");tick()
+check(not next(timers),"drained before burst")
+for i=1,80 do
+    local token="nameplate"..i
+    plates[token]=CreateFrame("Frame")
+    if i%2==0 then units[token]={id=30,guid="Delayed"..i} end
+    fire("NAME_PLATE_UNIT_ADDED",token)
+end
+check(#timers==1,"one retry timer for 80 units")
+tick(); tick()
+remove(2)
+add(2,{id=22,guid="Replacement"})
+for i=1,80 do
+    local token="nameplate"..i
+    plates[token].unitToken=token
+    if i%2==1 then units[token]={id=30,guid="Delayed"..i} end
+end
+tick()
+check(not next(timers) and A.total==79 and not A.active.nameplate2.match,"burst and recycled non-match")
+for i=1,80 do
+    local token="nameplate"..i
+    if i~=2 then check(A.active[token].frame.parent==plates[token],"wrong burst owner") end
+end
+fire("NAME_PLATE_UNIT_ADDED","nameplate81")
+for i=1,6 do tick() end
+check(not next(timers) and not A.active.nameplate81,"bounded retry")
+check(A.stats.errors==0,"beta 2 errors "..tostring(A.stats.last))
